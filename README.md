@@ -364,3 +364,20 @@ wc -c /vendor/etc/audio_policy_engine_stream_volumes.xml
 - Magisk / KernelSU / APatch 社区
 
 **本模块仅供个人学习交流使用。**
+
+---
+
+## License / 开源协议
+
+本项目自有代码与模块以 **GNU General Public License v3.0 (GPL-3.0)** 发布，完整条款见 [`LICENSE`](LICENSE)。
+
+This project's own code and module are licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [`LICENSE`](LICENSE) for the full text.
+
+> 说明：该协议仅覆盖本项目自有代码、脚本、调音参数与文档；`reference/`、`archive/`、`audio-lab-test/` 中收录的第三方参考资料（反编译参考源码、原厂配置样本、旧版发布包等）不在此授权范围内，其权利归各自所有者。
+>
+> Note: the license covers only this project's own code, scripts, tuning parameters and docs. Third-party reference material collected under `reference/`, `archive/` and `audio-lab-test/` (decompiled reference sources, stock config samples, old release packages, etc.) is **not** covered and remains the property of its respective owners.
+
+---
+
+**本项目由 AI 开发，不保证完美的代码质量。**
+**This project was developed by AI; perfect code quality is not guaranteed.**

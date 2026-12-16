@@ -1,3 +1,9 @@
+## 2026-12-17（2）— 开源协议定为 GPL-3.0 + README 末尾加 AI 开发声明（文档改动，版本不变）
+
+- 新增根目录 `LICENSE`（GNU General Public License v3.0 官方全文，674 行）
+- `README.md` 末尾新增「License / 开源协议」段落（English + 中文）：自有代码与模块采用 GPL-3.0；`reference/` / `archive/` / `audio-lab-test/` 内第三方参考资料不在授权范围
+- README 最末加声明：**本项目由 AI 开发，不保证完美的代码质量。**（附英文）
+- `v0.3.4/README.md` 同步
 ## 2026-12-17（1）— 仓库托管到 GitHub：README 双语化 + 全历史版本发布（文档/发布改动，版本不变）
 
 - 公开仓库：https://github.com/Yna-554/xiaomi-pad6pro-bass-boost（Xiaomi Pad 6 Pro Bass Boost · 小米 Pad6Pro 低音增强）
