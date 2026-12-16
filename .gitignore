@@ -1,0 +1,20 @@
+# Gradle / Android build outputs
+src/app/.gradle/
+src/app/.kotlin/
+src/app/.idea/
+src/app/build/
+src/app/app/build/
+src/app/.cxx/
+src/app/local.properties
+*.iml
+*.hprof
+captures/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc

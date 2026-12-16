@@ -1,0 +1,20 @@
+audio-lab v0.1.8 构建日志 — 2026-12-16（HOOMPC2）
+
+类型   : 模块脚本/默认参数升级（未改 App 代码，内嵌 APK 仍为调音台 v0.5.0 / versionCode 6）
+来源   : 源主机 DESKTOP-PF7VCDR 归档 zip（gears-archive-v0.1.8.zip, sha256 e9ff9e8366a327cf3413e2f5612bbabfbc93aea6efeb23ff9847c3de8c289712）合入 audio-lab-test/
+
+改动文件
+  common.sh        : + AL_SV_TARGETS / al_validate_sv / al_mount_sv；al_umount_all 叠加 SV 摘除
+  post-fs-data.sh  : + 播种/升级 params/stream_volumes.xml（备份到 params/backup/）；校验后 al_mount_sv
+  apply.sh         : + 挂 SV 两份（无文件则摘残留）；终检 applied mounts=2 sv=2 db=ok
+  restore.sh       : 终检统计 DAX + SV 四份挂载
+  defaults/dax-default.xml    : 7e1ac429d47b19c64e41e2cd1522f7b1  102,762 B (= gears/n2-eqplus-mb-reg.xml)
+  defaults/stream_volumes.xml : a7dec7d32ed175c80f4a055528453e9f  20,901 B (= gears/stream-vol-06.xml)
+  defaults/seed.version       : 2
+  module.prop                 : v0.1.8 / versionCode 9
+
+打包
+  条目顺序同 v0.1.7（apk/ → apply.sh → common.sh → customize.sh → defaults/{dax-default,seed.version,stream_volumes}.xml → install-apk.sh → META-INF/... → module.prop → post-fs-data.sh → restore.sh → service.sh → uninstall.sh）
+  产物 : v0.1.8\audio-lab-v0.1.8.zip  10,712,395 B  sha256 92ac5c2486a6eaa02f5020087df82db3f9f35775f824e69bfc5a480559cae715
+  校验 : 解压逐文件 sha256 比对 src\module 15/15 一致
+  换行 : 全部 .sh 为 LF（0 CRLF）

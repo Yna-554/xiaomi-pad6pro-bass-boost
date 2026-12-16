@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AudioLab 调音台</string>
+
+    <string name="nav_home">主要调整</string>
+    <string name="nav_modules">高级</string>
+    <string name="nav_settings">其他设置</string>
+
+    <string name="common_back">返回</string>
+    <string name="common_reset">重置</string>
+    <string name="common_default">默认</string>
+    <string name="common_system">跟随系统</string>
+    <string name="common_coming_soon">即将推出</string>
+    <string name="common_available">可用</string>
+    <string name="common_unavailable">不可用</string>
+
+    <string name="placeholder_home_desc">空壳占位页，后续在此接入首页布局。</string>
+    <string name="placeholder_modules_desc">空壳占位页，后续在此接入模块管理。</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_search_hint">搜索设置项</string>
+    <string name="settings_search_empty">未找到结果</string>
+
+    <string name="group_appearance">外观</string>
+    <string name="group_appearance_desc">主题、颜色、布局、背景、字体</string>
+    <string name="group_general">通用</string>
+    <string name="group_general_desc">语言、触感反馈、关于</string>
+
+    <string name="item_ui_style">界面风格</string>
+    <string name="item_ui_style_desc">在 Material 3 与 MIUIX 之间切换</string>
+    <string name="item_night_mode">夜间模式</string>
+    <string name="item_night_mode_desc">深色模式与纯黑背景</string>
+    <string name="item_theme_color">主题颜色</string>
+    <string name="item_theme_color_desc">强调色、色彩规范与调色板风格</string>
+    <string name="item_nav_bar">导航栏</string>
+    <string name="item_nav_bar_desc">导航模式、毛玻璃与悬浮底栏</string>
+    <string name="item_background">背景</string>
+    <string name="item_background_desc">自定义背景、模糊与暗度</string>
+    <string name="item_font">字体</string>
+    <string name="item_font_desc">自定义字体与字号缩放</string>
+    <string name="item_haptics">触摸反馈</string>
+    <string name="item_haptics_desc">点击震动与强度</string>
+    <string name="item_language">语言</string>
+    <string name="item_language_desc">应用内显示语言</string>
+    <string name="item_about">关于</string>
+    <string name="item_about_desc">版本与应用信息</string>
+
+    <string name="ui_style_m3">Material 3</string>
+    <string name="ui_style_miuix">MIUIX</string>
+    <string name="ui_style_m3_desc">Google 原生 Material You 风格</string>
+    <string name="ui_style_miuix_desc">小米 HyperOS 风格：无阴影、分组卡片、紧凑行高</string>
+
+    <string name="night_title">夜间模式</string>
+    <string name="section_dark_mode">深色模式</string>
+    <string name="dark_light">浅色</string>
+    <string name="dark_dark">深色</string>
+    <string name="dark_system">跟随系统</string>
+    <string name="amoled_title">AMOLED 纯黑</string>
+    <string name="amoled_desc">深色模式下使用纯黑背景</string>
+    <string name="dark_unsupported_desc">此设备没有系统深色开关，应用内深色仍然可用，但「跟随系统」不可选。</string>
+
+    <string name="theme_title">主题颜色</string>
+    <string name="accent_preview">强调色预览</string>
+    <string name="accent_presets">预设颜色</string>
+    <string name="monet_title">系统动态取色</string>
+    <string name="monet_desc">使用系统根据壁纸生成的颜色</string>
+    <string name="monet_unavailable">当前系统不支持动态取色，已自动回落为默认主题色</string>
+    <string name="monet_requires">需要 Android 12 及以上</string>
+    <string name="color_spec_title">色彩规范</string>
+    <string name="palette_style_title">调色板风格</string>
+    <string name="restore_default_theme">恢复默认主题</string>
+
+    <string name="style_tonal_spot">色调</string>
+    <string name="style_vibrant">活力</string>
+    <string name="style_expressive">表现</string>
+    <string name="style_fidelity">保真</string>
+    <string name="style_content">内容</string>
+    <string name="style_monochrome">单色</string>
+    <string name="style_neutral">中性</string>
+    <string name="style_rainbow">彩虹</string>
+    <string name="style_fruit_salad">果盘</string>
+
+    <string name="color_amber">琥珀</string>
+    <string name="color_blue">蓝色</string>
+    <string name="color_blue_grey">蓝灰</string>
+    <string name="color_brown">棕色</string>
+    <string name="color_cyan">青色</string>
+    <string name="color_deep_orange">夕照</string>
+    <string name="color_deep_purple">深紫</string>
+    <string name="color_green">绿色</string>
+    <string name="color_indigo">靛蓝</string>
+    <string name="color_ink_wash">水墨</string>
+    <string name="color_light_blue">浅蓝</string>
+    <string name="color_light_green">浅绿</string>
+    <string name="color_lime">青柠</string>
+    <string name="color_orange">橙色</string>
+    <string name="color_pink">粉色</string>
+    <string name="color_purple">紫色</string>
+    <string name="color_red">红色</string>
+    <string name="color_sakura">樱花</string>
+    <string name="color_teal">青碧</string>
+    <string name="color_yellow">黄色</string>
+
+    <string name="nav_title">导航栏</string>
+    <string name="nav_mode_title">导航模式</string>
+    <string name="nav_mode_auto">自动</string>
+    <string name="nav_mode_auto_desc">宽屏设备自动切换为侧边导航</string>
+    <string name="nav_mode_bottom">底部导航栏</string>
+    <string name="nav_mode_floating">悬浮底栏</string>
+    <string name="nav_mode_rail">侧边导航栏</string>
+    <string name="glass_title">毛玻璃效果</string>
+    <string name="glass_desc">为导航栏叠加半透明、描边与高光</string>
+    <string name="glass_border">玻璃边框</string>
+    <string name="glass_border_desc">在导航栏边缘绘制细描边</string>
+    <string name="compact_title">紧凑圆角风格</string>
+    <string name="compact_desc">更小的圆角与更紧凑的间距</string>
+    <string name="predictive_back">预测性返回手势</string>
+    <string name="predictive_back_desc">Android 14 及以上可见返回动画</string>
+    <string name="restore_nav_default">恢复默认导航设置</string>
+
+    <string name="bg_title">背景</string>
+    <string name="bg_pick">选择背景图片</string>
+    <string name="bg_clear">清除背景</string>
+    <string name="bg_none">未设置背景</string>
+    <string name="bg_picked">背景已更新</string>
+    <string name="bg_fail">背景设置失败</string>
+    <string name="bg_blur">背景模糊</string>
+    <string name="bg_dim">背景暗度</string>
+    <string name="bg_card_opacity">卡片不透明度</string>
+    <string name="bg_preview">预览</string>
+    <string name="bg_section_image">背景图片</string>
+    <string name="bg_section_tuning">背景调节</string>
+
+    <string name="font_title">字体</string>
+    <string name="font_source">字体来源</string>
+    <string name="font_system">系统默认</string>
+    <string name="font_custom">自定义字体</string>
+    <string name="font_pick">选择 TTF 字体文件</string>
+    <string name="font_picked">已应用自定义字体</string>
+    <string name="font_pick_fail">字体加载失败，请选择有效的 TTF 文件</string>
+    <string name="font_scale">字号缩放</string>
+    <string name="font_restore">恢复默认字体</string>
+    <string name="font_preview_text">山海之间，风起云涌。The quick brown fox jumps over the lazy dog. 0123456789</string>
+
+    <string name="haptics_title">触摸反馈</string>
+    <string name="haptics_enable">启用震动</string>
+    <string name="haptics_enable_desc">点击与切换时给出轻微反馈</string>
+    <string name="haptics_intensity">震动强度</string>
+    <string name="haptics_scope">生效范围</string>
+    <string name="haptics_scope_global">全局</string>
+    <string name="haptics_scope_nav">仅导航栏</string>
+    <string name="haptics_test">试一下</string>
+
+    <string name="language_title">语言</string>
+    <string name="language_zh_cn">简体中文</string>
+    <string name="language_zh_tw">繁體中文</string>
+    <string name="language_en">English</string>
+
+    <string name="about_title">关于</string>
+    <string name="about_version">版本</string>
+    <string name="about_desc">仅包含设置界面与主题系统的空壳框架，后续在此基础上逐步添加功能。</string>
+    <string name="about_notice">主题风格参考 FolkPatch；本工程不含任何 Root、模块或内核相关能力。</string>
+    <string name="ui_style_apple">iOS</string>
+    <string name="ui_style_apple_desc">悬浮胶囊底栏、液态玻璃与大圆角分组列表</string>
+    <string name="glass_liquid">液态玻璃</string>
+    <string name="glass_liquid_desc">在玻璃边缘叠加镜面高光与内发光</string>
+    <string name="style_recommend_applied">已套用该风格的推荐导航样式</string>
+
+    <string name="item_personalize">个性化</string>
+    <string name="item_personalize_desc">导航栏、背景、字体与触摸反馈</string>
+    <string name="item_theme">主题</string>
+    <string name="item_theme_desc">明暗模式、配色与卡片材质</string>
+    <string name="settings_footer">FolkShell 空壳版 · 仅包含设置与主题框架</string>
+
+    <string name="section_nav">导航栏</string>
+    <string name="section_background">背景</string>
+    <string name="section_font">字体</string>
+    <string name="section_color">颜色</string>
+    <string name="section_card">卡片材质</string>
+
+    <string name="card_style_default">跟随主题</string>
+    <string name="card_style_default_desc">标准 Material 3 卡片：半透明容器色，跟随卡片不透明度</string>
+    <string name="card_style_solid">纯色块</string>
+    <string name="card_style_solid_desc">完全不透明，彻底遮住身后的背景图</string>
+    <string name="card_style_clear">更透亮</string>
+    <string name="card_style_clear_desc">采样身后背景再压一层薄白，比周围背景更亮、更透</string>
+    <string name="card_style_frosted">更磨砂</string>
+    <string name="card_style_frosted_desc">使用更强模糊的背景采样，卡片比背景更模糊</string>
+    <string name="card_style_outline">描边</string>
+    <string name="card_style_outline_desc">几乎透明，只用一圈细描边勾勒分组</string>
+    <string name="card_blur">卡片模糊强度</string>
+    <string name="card_opacity">卡片不透明度</string>
+    <string name="card_hint">采样类材质需要先设置背景图片才能看出差别；没有背景图时会自动回落为纯主题色。</string>
+
+    <string name="section_animation">动画</string>
+    <string name="page_transition_slide">线性</string>
+    <string name="page_transition_diagonal">对角</string>
+    <string name="page_transition_fade">渐隐渐显</string>
+    <string name="page_transition_space">空间</string>
+    <string name="page_transition_vertical">垂直</string>
+    <string name="anim_speed">动画速度</string>
+    <string name="anim_hint">滑动类切换使用物理弹簧，速度同时影响时长与回弹刚度；关闭系统动画后切换会立即完成。</string>
+
+    <string name="section_top_bar">顶栏</string>
+    <string name="section_bottom_bar">底栏</string>
+    <string name="material_solid">纯色块</string>
+    <string name="material_frosted">毛玻璃</string>
+    <string name="material_blur">模糊</string>
+    <string name="material_liquid">液态玻璃</string>
+    <string name="bar_opacity">不透明度</string>
+    <string name="bar_blur">模糊程度</string>
+    <string name="bar_hint">毛玻璃 / 模糊 / 液态玻璃会把身后滚过来的内容透出来：顶栏越靠上模糊越强，底栏是均匀毛玻璃；Android 12 及以上叠加实时模糊，Android 13 及以上液态玻璃还会做边缘折射与色散，更低版本只有半透明。不透明度越低，透出的内容越清楚。</string>
+    <string name="bar_refraction">折射强度</string>
+    <string name="liquid_requires_a13">真液态玻璃（边缘折射 + 色散）需要 Android 13 及以上，当前设备只能显示普通玻璃。</string>
+    <string name="section_interface">界面</string>
+    <string name="group_divider">分组横条</string>
+    <string name="group_divider_desc">在每两组设置之间画一条分界线，长列表更容易分辨</string>
+    <string name="bar_show_content">透出下方内容</string>
+    <string name="bar_show_content_desc">关闭后顶栏只显示壁纸，不采样滚动的内容；开启时越靠上越模糊</string>
+</resources>

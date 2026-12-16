@@ -1,0 +1,25 @@
+audio-lab v0.1.9 构建日志 — 2026-12-16（HOOMPC2）
+
+App 工程 : D:\APP\audio-lab\src\app（:app applicationId=com.audiolab.tuner）
+版本     : v0.6.0 / versionCode 7（v0.5.0 / vc6 → v0.6.0 / vc7）
+工具链   : JDK zulu17.58.21-ca-jdk17.0.15 / Gradle 8.10 / AGP 8.7.3 / Kotlin 2.0.21 / SDK D:\AIout\_sdk\android-sdk (35)
+命令     : gradle.bat -p D:\APP\audio-lab\src\app assembleRelease --console=plain
+结果     : BUILD SUCCESSFUL in 1m 56s（48 tasks；仅 1 条原有 always-true warning TunerPages.kt:242）
+
+源码改动
+  tuner/TunerState.kt : + PRESET_V6_TUNINGS / presetV6TuningEdits() / loadPresetV6()；v4 预设文案改为「理论最佳（理论优解 v4）」；GROUPS regulator 组加入 bass-mbdrc-enable
+  tuner/DaxTuner.kt   : + FSpec "bass-mbdrc-enable"（BOOL，低音动态压缩 MBDrc）
+  ui/TunerPages.kt    : 一键预设分为两张卡（模块 v0.1.8 音效 / 理论最佳 v4 + EQ 归零）；关于 → v0.6.0
+  app/build.gradle.kts: versionCode 7 / versionName 0.6.0
+
+产物
+  app-release.apk : 10,971,872 B  sha256 732b02262dd4110032703475c1350af89f6e8dd6611512bc51012c5f3b70cb00
+  badging         : package com.audiolab.tuner versionCode=7 versionName=0.6.0 label "AudioLab 调音台"
+  签名证书        : SHA-256 d6466e310cc0e8575643b2cf620d74a694cbd197b316099b08c6dfa85c4127ad（同 v0.5.0）
+  dex 字符串      : loadPresetV6 / PRESET_V6_TUNINGS / bass-mbdrc-enable / 载入 v0.1.8 音效 / 定稿 v6 / 理论最佳 / AudioLab 调音台 v0.6.0 全部命中
+
+回填与打包
+  src\module\apk\audiolab-tuner.apk : 同上（旧 58026617… 已替换）
+  src\module\module.prop            : v0.1.9 / versionCode 10，description 追加 v0.1.9 说明
+  v0.1.9\audio-lab-v0.1.9.zip       : 10,715,999 B  sha256 d42dabe9af8adb7f8570dc5d4e0d88549314e7ff484176f4305d22caef1c6634
+  校验                              : 解压逐文件 sha256 比对 src\module 15/15 一致；模块脚本/defaults 与 v0.1.8 逐字节一致

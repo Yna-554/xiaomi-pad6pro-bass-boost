@@ -1,0 +1,33 @@
+audio-lab v0.3.1 构建记录 — 2026-12-16
+=====================================
+
+APK（App v0.8.1 / versionCode 10，applicationId com.audiolab.tuner）
+  size   10988256 B
+  sha256 5225f42db65ff3f46fa48f44cbfd441abfb02a55f0e7979cfa6cb5dbbb79d21e
+  md5    4d7c80deb6903142cd52e588a05f5b4d
+  aapt2  versionCode='10' versionName='0.8.1'（已校验）
+
+模块包
+  v0.3.1/audio-lab-v0.3.1.zip
+  size   10735844 B
+  sha256 0bfb73ffe4d2d24e45fbdb033f2925acdf2610895c11fd788c89c99e2c694e85
+  entries 17（含 apk/ META-INF/ defaults/）
+
+资源
+  params/params-v9-zone180.xml      102798 B  md5 fbcf3a2a4e58080b3e4e38f12b7a63de
+  defaults/dax-default.xml          与之逐字节一致
+  defaults/seed.version             5
+  defaults/stream_volumes.xml       md5 a7dec7d32ed175c80f4a055528453e9f (+6dB)
+  defaults/stream_volumes-low.xml   md5 670489816bca63dab3f7761cc1b893ea (+3dB)
+  defaults/stream_volumes-stock.xml md5 2ea11279aa8a5f5627a186acc97b5bdd (原厂)
+
+模块脚本（本轮零变更，行数）
+  common.sh 14646 B / apply.sh 2668 B / post-fs-data.sh 3975 B
+
+校验
+  新种子按 al_guard 规则离线扫描（Linux 云主机 awk 复刻）：violations=0
+  XML 结构解析通过；尺寸 102798 B 在 al_validate 的 90–130 KB 窗口内
+
+编译问题
+  TunerPages.kt 缺 `import ... tuner.VB_ZONES` → 已补
+  `fun setEqGuard(Boolean)` 与属性 eqGuard 的 JVM setter 签名冲突 → 改名 chooseEqGuard()

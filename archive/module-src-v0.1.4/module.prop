@@ -1,0 +1,9 @@
+id=audio_lab
+name=Audio Lab · 杜比低音量低频
+version=v0.1.5
+versionCode=6
+author=自研 (liuqin / 23046RP50C)
+description=小米平板 6 Pro 杜比 DAX 低音量低频补偿。只做 bind-mount，不改分区；v0.1.1 修复 SELinux 标签（vendor_configs_file）并作废 dax_sqlite3.db 强制 DMS 重导参数；v0.1.2 增加 stock 标记（恢复原厂后重启不自动挂载）；v0.1.3 修复「偶尔不生效/无法回退」：apply/restore 并发锁、等 DAX 库重建完成、umount 懒卸载兜底、终检输出真实结果；v0.1.4 模块 APK 一体化：内置 AudioLab 调音台，刷入即自动安装；v0.1.5 调音 v4：清除 328Hz 以上残留 EQ（鼓点回退根因）+ 虚拟低频谐波加强（补贝斯），种子升级机制（旧参数自动备份）。
+SKIPMOUNT=true
+POSTFSDATA=true
+LATESTARTSERVICE=true

@@ -1,0 +1,20 @@
+audio-lab v0.1.7 构建日志 — 2026-12-16（HOOMPC2）
+
+工具链 : JDK zulu17.58.21-ca-jdk17.0.15-win_x64 / Gradle 8.10 / AGP 8.7.3 / Kotlin 2.0.21 / Android SDK D:\AIout\_sdk\android-sdk (platform 35, build-tools 35.0.0)
+工程   : D:\APP\audio-lab\src\app（rootProject=AudioLabTuner, :app applicationId=com.audiolab.tuner versionCode=6 versionName=0.5.0）
+命令   : gradle.bat -p D:\APP\audio-lab\src\app assembleRelease --console=plain
+结果   : BUILD SUCCESSFUL in 9m 43s（48 tasks executed；warning: MainActivity.kt:41 deprecated isStatusBarContrastEnforced；TunerPages.kt:223 always-true 提示）
+
+产物
+  app-release.apk : 10,971,872 B  sha256 58026617846a71d0a701568321b4b0df6fe4faf21945a4da7d4481784cd50f50
+  badging         : package com.audiolab.tuner versionCode=6 versionName=0.5.0 minSdk 26 targetSdk 35 label "AudioLab 调音台"
+  签名证书        : SHA-256 d6466e310cc0e8575643b2cf620d74a694cbd197b316099b08c6dfa85c4127ad（与 v0.4.2 同，可直接覆盖安装）
+  dex             : classes.dex 32,447,264 B + classes2.dex 9,326,632 B；含 tuner/{Dax,TunerState,TunerEdits,TuningSnapshot,...}、ui/{TunerShellKt,TunerPagesKt}；无 ui/ShellAppKt、ui/pages/*
+
+回填模块
+  src\module\apk\audiolab-tuner.apk : 同上（旧 b3a339cde7267e1e… 11,004,552 B 已替换）
+  src\module\module.prop           : version v0.1.7 / versionCode 8，description 追加 v0.1.6、v0.1.7 记录；sha256 882dad096c84149d4ffb75f2cbcd512bade52a8c8a9c2b2c336cc4e14bcdc635
+  其余模块文件（apply/common/customize/install-apk/post-fs-data/restore/service/uninstall.sh、defaults/*、META-INF/*）零改动，与 v0.1.6 一致
+
+发布包
+  v0.1.7\audio-lab-v0.1.7.zip : 10,709,029 B  sha256 82e0d73b9245f7fd21e879ac8fff9ddbbbe8e3f955ea8fc2e3cbccea0d621a7c（20 条目，含目录项，顺序与 v0.1.6 一致）

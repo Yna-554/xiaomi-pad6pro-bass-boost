@@ -1,0 +1,7 @@
+build v0.2.0 (2026-12-16, HOOMPC2)
+- gradle :app:assembleRelease -> BUILD SUCCESSFUL in 1m 40s (logs/build-app-v0.7.0.log)
+- APK: app-release.apk 10,971,872 B sha256 fb2b54827a3ddd26a3251cd9c03e50257bf97edcfd37fba658da1fcef1cc8684 md5 0950c53650593ecb2e9f9528cccefccf
+- badging: com.audiolab.tuner versionCode 8 versionName 0.7.0 label AudioLab 调音台
+- signer sha256: d6466e310cc0e8575643b2cf620d74a694cbd197b316099b08c6dfa85c4127ad
+- module src: module.prop v0.2.0/vc11; defaults/dax-default.xml = params-v7-gear-basic.xml (md5 872773ee0d729f3963e7d2cae31a4836); defaults/seed.version = 3; apk/audiolab-tuner.apk = v0.7.0
+- zip: v0.2.0/audio-lab-v0.2.0.zip 10,718,256 B sha256 3fc2116530c432458823182fe918eb9d99a85705e4adbc671b86775e96f22999; zip vs src 15/15 sha256 match

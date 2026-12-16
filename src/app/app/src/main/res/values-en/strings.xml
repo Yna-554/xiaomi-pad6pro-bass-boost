@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AudioLab Tuner</string>
+
+    <string name="nav_home">Tune</string>
+    <string name="nav_modules">Advanced</string>
+    <string name="nav_settings">Others</string>
+
+    <string name="common_back">Back</string>
+    <string name="common_reset">Reset</string>
+    <string name="common_default">Default</string>
+    <string name="common_system">Follow system</string>
+    <string name="common_coming_soon">Coming soon</string>
+    <string name="common_available">Available</string>
+    <string name="common_unavailable">Unavailable</string>
+
+    <string name="placeholder_home_desc">Empty placeholder. The home layout will live here.</string>
+    <string name="placeholder_modules_desc">Empty placeholder. Module management will live here.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_empty">No results</string>
+
+    <string name="group_appearance">Appearance</string>
+    <string name="group_appearance_desc">Theme, colors, layout, background, fonts</string>
+    <string name="group_general">General</string>
+    <string name="group_general_desc">Language, haptics, about</string>
+
+    <string name="item_ui_style">Interface style</string>
+    <string name="item_ui_style_desc">Switch between Material 3 and MIUIX</string>
+    <string name="item_night_mode">Night mode</string>
+    <string name="item_night_mode_desc">Dark mode and true black</string>
+    <string name="item_theme_color">Theme color</string>
+    <string name="item_theme_color_desc">Accent, color spec and palette style</string>
+    <string name="item_nav_bar">Navigation bar</string>
+    <string name="item_nav_bar_desc">Navigation mode, glass and floating bar</string>
+    <string name="item_background">Background</string>
+    <string name="item_background_desc">Custom background, blur and dim</string>
+    <string name="item_font">Fonts</string>
+    <string name="item_font_desc">Custom typeface and scale</string>
+    <string name="item_haptics">Haptics</string>
+    <string name="item_haptics_desc">Touch vibration and strength</string>
+    <string name="item_language">Language</string>
+    <string name="item_language_desc">In-app display language</string>
+    <string name="item_about">About</string>
+    <string name="item_about_desc">Version and app info</string>
+
+    <string name="ui_style_m3">Material 3</string>
+    <string name="ui_style_miuix">MIUIX</string>
+    <string name="ui_style_m3_desc">Native Google Material You look</string>
+    <string name="ui_style_miuix_desc">HyperOS look: no elevation, grouped cards, compact rows</string>
+
+    <string name="night_title">Night mode</string>
+    <string name="section_dark_mode">Dark mode</string>
+    <string name="dark_light">Light</string>
+    <string name="dark_dark">Dark</string>
+    <string name="dark_system">Follow system</string>
+    <string name="amoled_title">AMOLED black</string>
+    <string name="amoled_desc">Use a pure black background in dark mode</string>
+    <string name="dark_unsupported_desc">This device has no system dark mode switch. In-app dark mode still works, but "Follow system" is unavailable.</string>
+
+    <string name="theme_title">Theme color</string>
+    <string name="accent_preview">Accent preview</string>
+    <string name="accent_presets">Preset colors</string>
+    <string name="monet_title">System dynamic color</string>
+    <string name="monet_desc">Use colors generated from the wallpaper</string>
+    <string name="monet_unavailable">Dynamic color is unavailable on this system, falling back to the default theme color</string>
+    <string name="monet_requires">Requires Android 12+</string>
+    <string name="color_spec_title">Color spec</string>
+    <string name="palette_style_title">Palette style</string>
+    <string name="restore_default_theme">Restore default theme</string>
+
+    <string name="style_tonal_spot">Tonal spot</string>
+    <string name="style_vibrant">Vibrant</string>
+    <string name="style_expressive">Expressive</string>
+    <string name="style_fidelity">Fidelity</string>
+    <string name="style_content">Content</string>
+    <string name="style_monochrome">Monochrome</string>
+    <string name="style_neutral">Neutral</string>
+    <string name="style_rainbow">Rainbow</string>
+    <string name="style_fruit_salad">Fruit salad</string>
+
+    <string name="color_amber">Amber</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_blue_grey">Blue grey</string>
+    <string name="color_brown">Brown</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_deep_orange">Deep orange</string>
+    <string name="color_deep_purple">Deep purple</string>
+    <string name="color_green">Green</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_ink_wash">Ink wash</string>
+    <string name="color_light_blue">Light blue</string>
+    <string name="color_light_green">Light green</string>
+    <string name="color_lime">Lime</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_red">Red</string>
+    <string name="color_sakura">Sakura</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_yellow">Yellow</string>
+
+    <string name="nav_title">Navigation bar</string>
+    <string name="nav_mode_title">Navigation mode</string>
+    <string name="nav_mode_auto">Auto</string>
+    <string name="nav_mode_auto_desc">Use a rail on wide screens</string>
+    <string name="nav_mode_bottom">Bottom bar</string>
+    <string name="nav_mode_floating">Floating bar</string>
+    <string name="nav_mode_rail">Side rail</string>
+    <string name="glass_title">Glass effect</string>
+    <string name="glass_desc">Translucent bar with border and highlight</string>
+    <string name="glass_border">Glass border</string>
+    <string name="glass_border_desc">Draw a hairline stroke around the bar</string>
+    <string name="compact_title">Compact rounded</string>
+    <string name="compact_desc">Smaller corners and tighter spacing</string>
+    <string name="predictive_back">Predictive back</string>
+    <string name="predictive_back_desc">Visible on Android 14 and above</string>
+    <string name="restore_nav_default">Restore default navigation</string>
+
+    <string name="bg_title">Background</string>
+    <string name="bg_pick">Choose background image</string>
+    <string name="bg_clear">Clear background</string>
+    <string name="bg_none">No background set</string>
+    <string name="bg_picked">Background updated</string>
+    <string name="bg_fail">Failed to set background</string>
+    <string name="bg_blur">Background blur</string>
+    <string name="bg_dim">Background dim</string>
+    <string name="bg_card_opacity">Card opacity</string>
+    <string name="bg_preview">Preview</string>
+    <string name="bg_section_image">Background image</string>
+    <string name="bg_section_tuning">Tuning</string>
+
+    <string name="font_title">Fonts</string>
+    <string name="font_source">Typeface</string>
+    <string name="font_system">System default</string>
+    <string name="font_custom">Custom</string>
+    <string name="font_pick">Choose TTF file</string>
+    <string name="font_picked">Custom font applied</string>
+    <string name="font_pick_fail">Failed to load font, please pick a valid TTF file</string>
+    <string name="font_scale">Font scale</string>
+    <string name="font_restore">Restore default font</string>
+    <string name="font_preview_text">The quick brown fox jumps over the lazy dog. 0123456789</string>
+
+    <string name="haptics_title">Haptics</string>
+    <string name="haptics_enable">Enable vibration</string>
+    <string name="haptics_enable_desc">Subtle feedback on taps and toggles</string>
+    <string name="haptics_intensity">Strength</string>
+    <string name="haptics_scope">Scope</string>
+    <string name="haptics_scope_global">Global</string>
+    <string name="haptics_scope_nav">Navigation bar only</string>
+    <string name="haptics_test">Try it</string>
+
+    <string name="language_title">Language</string>
+    <string name="language_zh_cn">简体中文</string>
+    <string name="language_zh_tw">繁體中文</string>
+    <string name="language_en">English</string>
+
+    <string name="about_title">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_desc">A shell containing only the settings UI and the theme system, ready for incremental features.</string>
+    <string name="about_notice">Visual language inspired by FolkPatch. This project contains no root, module or kernel features.</string>
+    <string name="ui_style_apple">iOS</string>
+    <string name="ui_style_apple_desc">Floating pill bar, liquid glass and large-radius grouped lists</string>
+    <string name="glass_liquid">Liquid glass</string>
+    <string name="glass_liquid_desc">Add specular highlight and inner glow on the glass edge</string>
+    <string name="style_recommend_applied">Recommended navigation style applied</string>
+
+    <string name="item_personalize">Personalization</string>
+    <string name="item_personalize_desc">Navigation bar, background, fonts and haptics</string>
+    <string name="item_theme">Theme</string>
+    <string name="item_theme_desc">Appearance, colors and card material</string>
+    <string name="settings_footer">FolkShell shell · settings and theme framework only</string>
+
+    <string name="section_nav">Navigation bar</string>
+    <string name="section_background">Background</string>
+    <string name="section_font">Font</string>
+    <string name="section_color">Color</string>
+    <string name="section_card">Card material</string>
+
+    <string name="card_style_default">Follow theme</string>
+    <string name="card_style_default_desc">Standard Material 3 card: translucent container color, follows card opacity</string>
+    <string name="card_style_solid">Solid block</string>
+    <string name="card_style_solid_desc">Fully opaque, hides the background image completely</string>
+    <string name="card_style_clear">Clearer</string>
+    <string name="card_style_clear_desc">Samples the backdrop and adds a thin white wash, brighter and more transparent than the background</string>
+    <string name="card_style_frosted">Frosted</string>
+    <string name="card_style_frosted_desc">Uses a stronger blurred backdrop sample, so cards are blurrier than the background</string>
+    <string name="card_style_outline">Outline</string>
+    <string name="card_style_outline_desc">Almost transparent, only a thin outline marks the group</string>
+    <string name="card_blur">Card blur strength</string>
+    <string name="card_opacity">Card opacity</string>
+    <string name="card_hint">Sampling materials need a background image to show their effect; without one they fall back to the theme color.</string>
+
+    <string name="section_animation">Animation</string>
+    <string name="page_transition_slide">Slide</string>
+    <string name="page_transition_diagonal">Diagonal</string>
+    <string name="page_transition_fade">Fade</string>
+    <string name="page_transition_space">Space</string>
+    <string name="page_transition_vertical">Vertical</string>
+    <string name="anim_speed">Animation speed</string>
+    <string name="anim_hint">Sliding transitions use a physical spring, so speed affects both duration and bounce stiffness. With system animations off, transitions finish instantly.</string>
+
+    <string name="section_top_bar">Top bar</string>
+    <string name="section_bottom_bar">Bottom bar</string>
+    <string name="material_solid">Solid</string>
+    <string name="material_frosted">Frosted</string>
+    <string name="material_blur">Blur</string>
+    <string name="material_liquid">Liquid glass</string>
+    <string name="bar_opacity">Opacity</string>
+    <string name="bar_blur">Blur strength</string>
+    <string name="bar_hint">Frosted, Blur and Liquid glass show the content scrolling behind them: the top bar gets blurrier toward the top, the bottom bar is evenly frosted. Android 12+ applies live blur, and on Android 13+ Liquid glass adds edge refraction with dispersion; older versions only get translucency. Lower opacity reveals more of the content.</string>
+    <string name="bar_refraction">Refraction</string>
+    <string name="liquid_requires_a13">True liquid glass (edge refraction and dispersion) requires Android 13+. This device falls back to plain glass.</string>
+    <string name="section_interface">Interface</string>
+    <string name="group_divider">Section dividers</string>
+    <string name="group_divider_desc">Draw a divider between setting groups so long lists are easier to scan</string>
+    <string name="bar_show_content">Show content beneath</string>
+    <string name="bar_show_content_desc">Turn off to show only the wallpaper without sampling scrolling content; when on, blur increases toward the top</string>
+</resources>

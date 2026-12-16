@@ -1,0 +1,21 @@
+=== audio-lab v0.3.0 构建记录（2026-12-16）===
+[App] gradle assembleRelease 成功（v0.8.0 / versionCode 9）
+  apk   : D:\APP\audio-lab\src\app\app\build\outputs\apk\release\app-release.apk
+  size  : 10,971,872 B
+  sha256: d97a7504bef3ebe1a95028d128e6f0c45d0203a935bdf354094f3acec1e07a66
+  md5   : 7311fbf6c9cfccfba0d18cc3a80ccaa2
+  signer: CN=FolkShell / SHA-256 d6466e310cc0e8575643b2cf620d74a694cbd197b316099b08c6dfa85c4127ad
+  badging: com.audiolab.tuner versionCode=9 versionName=0.8.0 label=AudioLab 调音台
+[Module] v0.3.0 / versionCode 12
+  zip   : D:\APP\audio-lab\v0.3.0\audio-lab-v0.3.0.zip
+  size  : 10,730,682 B
+  sha256: c12f5fe9f5b765aa57ee7e3425a9da482e8b9fb68f43b863bbd6908dabe9268d
+  entries: 17
+[资源]
+  defaults/dax-default.xml         102,819 B  md5 cd142703ee73be9a1709103356d37c01  (= params/params-v8-protect.xml)
+  defaults/seed.version            4
+  defaults/stream_volumes.xml      20,901 B  md5 a7dec7d32ed175c80f4a055528453e9f  (+6dB, 与 v0.2.0 一致)
+  defaults/stream_volumes-low.xml  20,901 B  md5 670489816bca63dab3f7761cc1b893ea  (+3dB)
+  defaults/stream_volumes-stock.xml 20,901 B md5 2ea11279aa8a5f5627a186acc97b5bdd  (原厂曲线，备份用)
+[脚本] sh -n 通过；al_guard / al_sv_prepare 云主机实测通过
+  common.sh 14,646 B / apply.sh 2,668 B / post-fs-data.sh 3,975 B / module.prop 2,310 B

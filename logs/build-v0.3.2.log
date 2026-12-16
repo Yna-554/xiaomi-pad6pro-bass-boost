@@ -1,0 +1,22 @@
+audio-lab v0.3.2 构建记录 — 2026-12-16
+=====================================
+
+APK（App v0.8.2 / versionCode 11，com.audiolab.tuner）
+  size   10988256 B
+  sha256 17643993871839f27c7bda54ffbb276ae307f5e414c89f45539c739f7b99b6a1
+  md5    36faa4864b320fffdb0b4ef72fc5c79c
+  aapt2  versionCode='11' versionName='0.8.2'（已校验）
+
+模块包 v0.3.2/audio-lab-v0.3.2.zip
+  size   10735779 B
+  sha256 ee0255e00e52ef5e00e7a38709f897ec3b696aac524449bf85bb20fe0043bab8
+
+本轮变更范围
+  TunerPages.kt  删除独立「虚拟低音分区」分区 + 卡；ProtectionCard 内追加分区三档与 EQ 收敛开关
+  TunerState.kt  VB_ZONES 显示名改为 最大寿命 / 平衡 / 最佳低音（值不变）
+  build.gradle   versionCode 11 / versionName 0.8.2
+  module.prop    v0.3.2 / versionCode 14
+  defaults/*     未改动（种子仍 v5，md5 fbcf3a2a4e58080b3e4e38f12b7a63de）
+  shell 脚本     未改动
+
+编译：一次通过，无警告。

@@ -1,0 +1,13 @@
+audio-lab v0.1.6 构建/迁移日志 — 2026-12-15
+
+v0.1.5 zip sha256 : fdb234c9f868e5ed7528b4f155aa85fe14bf8ee97644ee6a1a3a19faed4fd942（复核一致）
+dax-default.xml   : 5b5af6839aad989cc882b76112c939d74f7d3c74e1ad2646e2094015274c8770（102,721 B）
+audiolab-tuner.apk: b3a339cde7267e1e512b895294b95f0af877000e7c94931de65b9a55a6756ebf（11,004,552 B）
+params-optimal    : ae00608b1b2732b9c338e35e3012a3e944a5f90fa25549f14b7e5116d7066ca3（102,713 B）— v4 反向还原（harmgains 4 处 / overall 4 处），与既录哈希 ae00608b1b2732b9 一致 PASS
+v0.1.6 zip sha256 : 9d8ddc6921a3d679d97ebffbedbd137042c8f995d874892c2e21f1100e900bd1
+v0.1.6 变更       : module.prop version v0.1.5→v0.1.6 / versionCode 6→7；其余 19 个条目逐条目哈希与 v0.1.5 一致
+CHANGELOG         : 80 行（head）+ 4 行（备份 bullet / 空行 / deploy1 标题+首行，轨迹原文找回）+ 25 行（tail）= 109 行 base，12 段字符尺寸核验全绿；另加 v0.1.6 条目与迁移记录
+测试配置          : params-testB-relax-limiter.xml（dist-enable 关 4 处 / stress +20% 4 处）、params-testC-leveler-off.xml（leveler 关 15 处）
+诊断              : volume-leveler-enable true 15/27（详见 params/limits-diagnostic.md）
+
+恢复缺口（仅存源主机）：App Kotlin 主源码、tools 7 个脚本、dax_sqlite3.db 副本、stock XML 副本。

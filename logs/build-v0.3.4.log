@@ -1,0 +1,17 @@
+== audio-lab v0.3.4 build log (2026-12-16) ==
+App: com.audiolab.tuner v0.8.4 versionCode=13 (src/app/app/build.gradle.kts)
+Module: audio_lab v0.3.4 versionCode=16 (src/module/module.prop)
+App build: gradle -q assembleRelease -> exit 0
+apk: src/module/apk/audiolab-tuner.apk  10,988,256 bytes  sha256 88e523e041306dbb6fffe9a260f086d7102d6d5a160f1afdf6e970ecc9a20052
+aapt2 badging: package com.audiolab.tuner versionCode='13' versionName='0.8.4'
+zip: v0.3.4/audio-lab-v0.3.4.zip  10,737,564 bytes  sha256 fb6263ef7dfa165ed162061ead8a3c93a978e7c9512ed6c67ef26e088393ff0f
+
+Changes this drop (App only; module scripts / seed XML untouched):
+- Gears redefined:
+  1 基础增强 = v0.1.8 原味定稿 v6 (bass-enhancer-enable OFF), EQ 150/150/130/110/60/45
+  2 平衡模式 = 基础增强 + bass-enhancer-enable ON
+  3 极致低音 = 平衡模式 + EQ 再拉一档: 165/160/145/125/80/55/30 (+844Hz)
+  All: harmgains -320,88,104,120 / overall 44 (overridden by VB zone when virtual bass is on), cal 240, stress 432/432/224/224, boost 192 / cutoff 200 / width 16.
+- TunerState.kt: GearTune.bassOn added; gearProfileEdits(vbOn, bassOn) writes bass-enhancer-enable per gear.
+- TunerPages.kt: about text -> v0.8.4, gear description updated.
+- README.md / src/app/README.md version + gear table synced.
