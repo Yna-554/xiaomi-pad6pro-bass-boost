@@ -173,11 +173,11 @@ al_restart_dms() {
 # 等 DAX 库写稳：大小连续两次（间隔 1s）一致且 >0，再多等 1s 让 DMS 落盘完成。
 # 只看到文件出现就重启 audioserver 时，偶发库还没写完 → 新参数没被加载（热生效率时灵时不灵）。
 al_wait_dax_stable() {
-    db=/data/vendor/dolby/dax_sqlite3.db
+    sdbf=/data/vendor/dolby/dax_sqlite3.db
     p=0
     i=0
     while [ $i -lt 6 ]; do
-        c=$(wc -c < "$db" 2>/dev/null | tr -d ' \r\n')
+        c=$(wc -c < "$sdbf" 2>/dev/null | tr -d ' \r\n')
         case "$c" in '' | *[!0-9]*) c=0 ;; esac
         if [ "$c" -gt 0 ] && [ "$c" = "$p" ]; then
             sleep 1
@@ -196,11 +196,11 @@ al_wait_dax_stable() {
 # 不等就返回会出现「连续两次 apply」时第二次作废扑空 + 杀掉重建进程的竞态
 # （boot.log 19:03:02/19:03:04 实录），表现为改了参数时灵时不灵。
 al_wait_dax_db() {
-    db=/data/vendor/dolby/dax_sqlite3.db
+    wdbf=/data/vendor/dolby/dax_sqlite3.db
     i=0
     while [ $i -lt 15 ]; do
-        if [ -s "$db" ]; then
-            al_log "dax db 已重建（$(wc -c < "$db" 2>/dev/null) B）"
+        if [ -s "$wdbf" ]; then
+            al_log "dax db 已重建（$(wc -c < "$wdbf" 2>/dev/null) B）"
             return 0
         fi
         sleep 1
