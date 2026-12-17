@@ -1,5 +1,15 @@
 # 变更日志
 
+## 2026-12-17（4） v0.3.6（versionCode 18，App v0.8.5 不变）—— 修复热生效偶发无效（写入成功但声音不变，重启后再应用才生效）
+
+- 现象：应用音效后 App 显示成功、挂载/XML 哈希一致，但听感不变；重启后再次应用才生效
+- 根因（设备 `boot.log` 实录）：`18:38:07` 那次 apply 中 DMS 重启后 15 秒内未重建 `dax_sqlite3.db`（`等待 dax db 重建超时`），旧逻辑仍继续重启 audioserver 并输出 `applied mounts=2 sv=0 db=timeout` → 表面成功，实际 DAX 运行时库是旧参数/缺失；全部历史日志中该类超时出现过 2 次（18:18:36、18:38:07），属偶发
+- `common.sh`：
+  - 新增 `al_wait_dax_stable`：库出现后再等大小连续两次一致（间隔 1s）+ 1s 落盘，避免 audioserver 读到写了一半的库
+  - `al_restart_audio` 改为校验 pid 变化：`setprop ctl.restart audioserver` 后逐秒查 `pidof audioserver`，8 秒内未变化则 `kill -9` 旧进程兜底，并记录新旧 pid
+- `apply.sh`：DMS 重建库失败最多重试 3 次（每次重新作废库并重启 DMS）；库重建成功才 `db=ok`；若 3 次均超时则如实返回 `failed: 挂载已写入但 DAX 库重建超时（热生效未完成，请再点一次应用，仍无效请重启）`（exit 4），不再假成功
+- `restore.sh`：同一套重试 + 稳定等待 + pid 校验，库重建失败时同样如实报 failed
+- 模块 `v0.3.5`→`v0.3.6`（versionCode 17→18）；App/APK、种子、调音参数零变更；重打包 `v0.3.6/audio-lab-v0.3.6.zip`，README / v0.3.6/README 版本行同步
 ## 2026-12-17（3） v0.3.5（App v0.8.5，versionCode 17 / 14）—— 首屏三档 +「极致低音」折叠收纳旧版偏重三档 + 写入音效加载弹窗
 
 - 用户反馈现版本音效「差一些」，要求把之前偏重的三档音效加回，并单开「极致低音」折叠、按低音从弱到强排序

@@ -170,6 +170,28 @@ al_restart_dms() {
     al_log "DMS 已重启（触发 dax db 重建）"
 }
 
+# 等 DAX 库写稳：大小连续两次（间隔 1s）一致且 >0，再多等 1s 让 DMS 落盘完成。
+# 只看到文件出现就重启 audioserver 时，偶发库还没写完 → 新参数没被加载（热生效率时灵时不灵）。
+al_wait_dax_stable() {
+    db=/data/vendor/dolby/dax_sqlite3.db
+    p=0
+    i=0
+    while [ $i -lt 6 ]; do
+        c=$(wc -c < "$db" 2>/dev/null | tr -d ' \r\n')
+        case "$c" in '' | *[!0-9]*) c=0 ;; esac
+        if [ "$c" -gt 0 ] && [ "$c" = "$p" ]; then
+            sleep 1
+            al_log "dax db 已稳定（$c B）"
+            return 0
+        fi
+        p=$c
+        sleep 1
+        i=$((i + 1))
+    done
+    al_log "dax db 大小未稳定（继续）"
+    return 0
+}
+
 # DMS 重启后异步重建 dax_sqlite3.db；等它出现 = 重导 XML 完成。
 # 不等就返回会出现「连续两次 apply」时第二次作废扑空 + 杀掉重建进程的竞态
 # （boot.log 19:03:02/19:03:04 实录），表现为改了参数时灵时不灵。
@@ -331,8 +353,27 @@ al_umount_all() {
 
 al_restart_audio() {
     [ "$(getprop sys.boot_completed)" = "1" ] || return 0
-    setprop ctl.restart audioserver
-    al_log "audioserver 已重启"
+    old=$(pidof audioserver 2>/dev/null)
+    setprop ctl.restart audioserver 2>/dev/null
+    i=0
+    while [ $i -lt 8 ]; do
+        sleep 1
+        new=$(pidof audioserver 2>/dev/null)
+        if [ -n "$new" ] && [ "$new" != "$old" ]; then
+            al_log "audioserver 已重启（pid ${old:-?} -> $new）"
+            return 0
+        fi
+        i=$((i + 1))
+    done
+    if [ -n "$old" ]; then
+        kill -9 $old 2>/dev/null
+        sleep 2
+        new=$(pidof audioserver 2>/dev/null)
+        al_log "audioserver 强制重启（pid $old -> ${new:-?}）"
+    else
+        al_log "audioserver 重启未确认（pid 未知）"
+    fi
+    return 0
 }
 
 # apply/restore 并发锁：mkdir 原子建锁，20 秒过期自动接管（防死锁）

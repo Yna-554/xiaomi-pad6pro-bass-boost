@@ -19,8 +19,20 @@ al_invalidate_dax_db
 # stock 标记：post-fs-data 见到它就跳过挂载，保证「恢复原厂」跨重启有效
 touch "$AL_STATE/stock" 2>/dev/null && al_log "restore: 已置 stock 标记（重启后保持原厂）"
 al_restart_dms
-db=ok
-al_wait_dax_db || db=timeout
+db=timeout
+try=1
+while [ $try -le 3 ]; do
+    if [ $try -gt 1 ]; then al_restart_dms; fi
+    if al_wait_dax_db; then
+        db=ok
+        break
+    fi
+    al_invalidate_dax_db
+    try=$((try + 1))
+done
+if [ "$db" = "ok" ]; then
+    al_wait_dax_stable
+fi
 al_restart_audio
 
 # 终检：确认挂载真的摘干净了（dax 两份 + 电平补偿两份）
@@ -30,10 +42,15 @@ for t in $AL_TARGETS $AL_SV_TARGETS; do
 done
 al_unlock
 
-if [ "$n" = "0" ]; then
+if [ "$n" = "0" ] && [ "$db" = "ok" ]; then
     al_log "restore: 已恢复原厂 db=$db"
     echo "restored mounts=0 db=$db"
     exit 0
+fi
+if [ "$n" = "0" ]; then
+    al_log "restore: 挂载已摘但 DAX 库重建失败 db=$db（热生效未完成）"
+    echo "failed: 挂载已摘但 DAX 库重建超时（请再点一次恢复原厂，仍无效请重启）"
+    exit 4
 fi
 al_log "restore: 残留挂载 $n 处"
 echo "failed: 摘挂载残留 $n 处（stock 标记已置，重启后保持原厂）"

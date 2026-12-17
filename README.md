@@ -9,7 +9,7 @@ Xiaomi Pad 6 Pro (liuqin / 23046RP50C) Dolby DAX speaker tuning: nothing on the 
 
 > **Jump to / 跳转：** [English](#english) · [简体中文](#简体中文)
 >
-> **Current version / 当前版本：** Module 模块 `v0.3.5` (versionCode 17) / Tuner App 调音台 `v0.8.5` (versionCode 14) — see [Releases / 发行版](https://github.com/Yna-554/xiaomi-pad6pro-bass-boost/releases)
+> **Current version / 当前版本：** Module 模块 `v0.3.6` (versionCode 18) / Tuner App 调音台 `v0.8.5` (versionCode 14) — see [Releases / 发行版](https://github.com/Yna-554/xiaomi-pad6pro-bass-boost/releases)
 
 ---
 

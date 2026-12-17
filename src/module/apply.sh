@@ -46,10 +46,25 @@ fi
 # 取消 stock 标记：用户显式 apply = 退出原厂模式
 rm -f "$AL_STATE/stock" 2>/dev/null
 # DAX 真正的运行时参数在 dax_sqlite3.db：作废旧库 + 重启 DMS 强制从 XML 重导
+# v0.3.6：DMS 偶发重启后 15s 内不重建库（boot.log 18:38:07 db=timeout），
+# 旧逻辑仍继续重启 audioserver 并报 applied → 表面成功、实际还是旧声音。
+# 现在：未等到库就重试（最多 3 次）；库出现后等写稳；audioserver 重启后校验 pid 变化。
 al_invalidate_dax_db
-al_restart_dms
-db=ok
-al_wait_dax_db || db=timeout
+db=timeout
+try=1
+while [ $try -le 3 ]; do
+    al_restart_dms
+    if al_wait_dax_db; then
+        db=ok
+        break
+    fi
+    al_log "apply: 第 $try 次 DMS 重启后未等到库重建"
+    al_invalidate_dax_db
+    try=$((try + 1))
+done
+if [ "$db" = "ok" ]; then
+    al_wait_dax_stable
+fi
 al_restart_audio
 
 # 终检：dax 两处挂载都在 + 挂载内容与参数一致；若启用电平补偿，其两处也要一致
@@ -76,10 +91,15 @@ if [ "$n" = "2" ] && [ -n "$h1" ] && [ "$h1" = "$h2" ]; then
     fi
 fi
 
-if [ "$ok" = "1" ]; then
+if [ "$ok" = "1" ] && [ "$db" = "ok" ]; then
     al_log "apply: 完成 mounts=$n sv=$m db=$db hash=$h1"
     echo "applied mounts=$n sv=$m db=$db"
     exit 0
+fi
+if [ "$ok" = "1" ]; then
+    al_log "apply: 挂载正常但 DAX 库重建失败 db=$db（热生效未完成） hash=$h1"
+    echo "failed: 挂载已写入但 DAX 库重建超时（热生效未完成，请再点一次应用，仍无效请重启）"
+    exit 4
 fi
 al_log "apply: 异常 dax=$n sv=$m hash $h1 vs $h2 / $s1 vs $s2 db=$db"
 echo "failed: 挂载 dax=$n/2 sv=$m/2 哈希不一致 db=$db"
