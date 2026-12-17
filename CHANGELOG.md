@@ -9,6 +9,7 @@
   - `al_restart_audio` 改为校验 pid 变化：`setprop ctl.restart audioserver` 后逐秒查 `pidof audioserver`，8 秒内未变化则 `kill -9` 旧进程兜底，并记录新旧 pid
 - `apply.sh`：DMS 重建库失败最多重试 3 次（每次重新作废库并重启 DMS）；库重建成功才 `db=ok`；若 3 次均超时则如实返回 `failed: 挂载已写入但 DAX 库重建超时（热生效未完成，请再点一次应用，仍无效请重启）`（exit 4），不再假成功
 - `restore.sh`：同一套重试 + 稳定等待 + pid 校验，库重建失败时同样如实报 failed
+- 顺带修复：l_wait_dax_db/l_wait_dax_stable 内部变量与调用方状态变量 db 重名，导致终检误判 db 非 ok（实测后修正）
 - 模块 `v0.3.5`→`v0.3.6`（versionCode 17→18）；App/APK、种子、调音参数零变更；重打包 `v0.3.6/audio-lab-v0.3.6.zip`，README / v0.3.6/README 版本行同步
 ## 2026-12-17（3） v0.3.5（App v0.8.5，versionCode 17 / 14）—— 首屏三档 +「极致低音」折叠收纳旧版偏重三档 + 写入音效加载弹窗
 
