@@ -59,12 +59,16 @@ internal val PROFILE_TAGS: List<String> = listOf(
     "calibration-boost", "virtualizer-enable", "hearing-protection-enable",
 )
 
-// ── 第一页四档音效 ───────────────────────────────────────────
+// ── 音效档位：首屏三档（原厂 / 基础增强 / 平衡模式）+「极致低音」折叠三档 ─────────
 // 底座：定稿 v6（v0.1.8 音效）——低音量三档（low / landscape / portrait）EQ 提档、
 // 关低音动态压缩 MBDrc、关 regulator（应力 432,432,224,224、失真保护关）、
 // 虚拟低频谐波加强、响度补偿 240；高音量档保持原厂保护不动。
-// 1~3 档统一再叠加杜比自带低音增强（9 个 Profile 的 speaker 端点 bass-enhancer-enable=true）。
 // 0 档「原厂」= restore.sh 摘掉全部挂载（DAX + stream_volumes）。
+// 1 档「基础增强」= v6，杜比低音增强关；2 档「平衡模式」= v6 + 杜比低音增强开。
+// 3~5 档收在「极致低音」折叠里，是 v0.3.3 时代的偏重三档（按低音由弱到强排序）：
+//   3 旧「基础增强」= 平衡模式同款（v6 + 低音增强开）；
+//   4 旧「平衡模式」= 再提高 EQ / 谐波 / 校准 / 应力 / 低音增强幅度；
+//   5 旧「极致低音」= EQ 20/19/17/15/11/8/5/3 dB + 谐波/应力/增强全拉满（模块硬上限钳制）。
 // 注：+6 dB 小音量电平补偿在 stream_volumes.xml（模块挂载），App 不改该文件。
 // 每档都显式写全 EQ 20 段与全部差异字段，档位间来回切换不会残留上一档的参数。
 
@@ -76,15 +80,17 @@ private val PRESET_BAND_FREQS = listOf(
     2250, 3000, 3750, 4688, 5813, 7125, 9000, 11250, 13875, 19688,
 )
 
-/** 第一页四档：序号 0 原厂 / 1 基础增强 / 2 平衡模式 / 3 极致低音；(标题, 说明) */
+/** 音效档位：0 原厂 / 1 基础增强 / 2 平衡模式（首屏）；3~5 为「极致低音」折叠内旧版偏重三档（低→高） */
 internal val GEARS: List<Pair<String, String>> = listOf(
     "原厂" to "不加载模块调音：点「应用并生效」后摘掉 DAX 与电平补偿挂载，完全恢复出厂声音（重启后保持原厂）",
     "基础增强" to "v0.1.8 原味定稿 v6：EQ 47/141=15、234=13、328=11、469=6、656=4.5dB；杜比低音增强关；谐波 -320/88/104/120、总增益 44、响度补偿 240；应力 432/432/224/224（虚拟低音按上面的分区叠加）",
     "平衡模式" to "在基础增强之上开杜比低音增强（bass-enhancer-enable=true，boost 192 / 截止 200Hz / 宽度 16），EQ 与其余参数同基础增强",
-    "极致低音" to "在平衡模式之上再次拉 EQ：47/141=16.5/16、234=14.5、328=12.5、469=8、656=5.5、844=3dB；低音增强仍开（boost 192 / 截止 200Hz / 宽度 16），其余同平衡模式",
+    "偏重 · 一档（旧基础增强）" to "旧版「基础增强」：与上面平衡模式同款（v6 + 杜比低音增强开），放在折叠里方便按低音强弱连续对比",
+    "偏重 · 二档（旧平衡模式）" to "旧版「平衡模式」：EQ 16.5/16/14.5/12.5/8/5.5/3dB，谐波 -320/104/120/136、总增益 54、响度补偿 280、应力 480/480/240/240（模块钳制到 432/432/224/224）、低音增强 boost 256 / 截止 220Hz / 宽度 20",
+    "偏重 · 三档（旧极致低音）" to "旧版「极致低音」：EQ 20/19/17/15/11/8/5/3dB（含 1031Hz），谐波 -320/128/144/160、总增益 72、响度补偿 360、应力 512/512/256/256（模块钳制到 432/432/224/224）、低音增强 boost 384 / 截止 250Hz / 宽度 28",
 )
 
-/** 1~3 档的 tuning 层参数（0 档原厂不写参数） */
+/** 1~5 档的 tuning 层参数（0 档原厂不写参数） */
 private class GearTune(
     val eq: Map<Int, Int>,
     val harmGains: List<Int>,
@@ -112,11 +118,25 @@ private val GEAR_TUNES: Map<Int, GearTune> = mapOf(
         stress = listOf(432, 432, 224, 224), enhancerBoost = 192, enhancerCutoff = 200, enhancerWidth = 16,
         bassOn = true,
     ),
-    // 3 极致低音 = 平衡模式 + 再拉一档 EQ
+    // 3 偏重一档（旧基础增强）= 平衡模式同款
     3 to GearTune(
-        eq = mapOf(47 to 165, 141 to 160, 234 to 145, 328 to 125, 469 to 80, 656 to 55, 844 to 30),
+        eq = mapOf(47 to 150, 141 to 150, 234 to 130, 328 to 110, 469 to 60, 656 to 45),
         harmGains = listOf(-320, 88, 104, 120), overallGain = 44, calibration = 240,
         stress = listOf(432, 432, 224, 224), enhancerBoost = 192, enhancerCutoff = 200, enhancerWidth = 16,
+        bassOn = true,
+    ),
+    // 4 偏重二档（旧平衡模式）= 旧版调音 + 低音增强开（应力 480 由模块钳制到 432）
+    4 to GearTune(
+        eq = mapOf(47 to 165, 141 to 160, 234 to 145, 328 to 125, 469 to 80, 656 to 55, 844 to 30),
+        harmGains = listOf(-320, 104, 120, 136), overallGain = 54, calibration = 280,
+        stress = listOf(480, 480, 240, 240), enhancerBoost = 256, enhancerCutoff = 220, enhancerWidth = 20,
+        bassOn = true,
+    ),
+    // 5 偏重三档（旧极致低音）= 旧版拉满（应力 512 由模块钳制到 432）
+    5 to GearTune(
+        eq = mapOf(47 to 200, 141 to 190, 234 to 170, 328 to 150, 469 to 110, 656 to 80, 844 to 50, 1031 to 30),
+        harmGains = listOf(-320, 128, 144, 160), overallGain = 72, calibration = 360,
+        stress = listOf(512, 512, 256, 256), enhancerBoost = 384, enhancerCutoff = 250, enhancerWidth = 28,
         bassOn = true,
     ),
 )
@@ -274,9 +294,11 @@ class TunerState(private val scope: CoroutineScope) {
     var mountedHash by mutableStateOf("-")
     var paramsHash by mutableStateOf("-")
     var busy by mutableStateOf(false)
+    /** 正在写参数文件 / 热生效（用于全屏「正在写入音效，请勿关闭软件」弹窗） */
+    var applying by mutableStateOf(false)
     var syncAll by mutableStateOf(true)
 
-    /** 第一页选中的档位：0 原厂 / 1 基础增强 / 2 平衡模式 / 3 极致低音 */
+    /** 选中的档位：0 原厂 / 1 基础增强 / 2 平衡模式（首屏）；3~5 极致低音折叠内旧版三档（低→高） */
     var gearSel by mutableStateOf(1)
     /** 最近一次成功应用（或恢复原厂）的档位；-1 = 未记录（刚打开 App / 手动改参数后） */
     var gearApplied by mutableStateOf(-1)
@@ -413,6 +435,7 @@ class TunerState(private val scope: CoroutineScope) {
         }
         scope.launch {
             busy = true
+            applying = true
             try {
                 var text: String? = base
                 // 写入所有有改动的 tuning（档位预设固定写 3 个低音量段，手改只动当前段），
@@ -445,6 +468,7 @@ class TunerState(private val scope: CoroutineScope) {
                 statusLine = if (r.startsWith("applied")) "已生效 ✓ · $r" else "生效失败 ✗ · $r"
                 if (r.startsWith("applied")) gearApplied = if (gearSel == 0) -1 else gearSel
             } finally {
+                applying = false
                 busy = false
             }
         }
@@ -454,6 +478,7 @@ class TunerState(private val scope: CoroutineScope) {
     fun restoreOriginal() {
         scope.launch {
             busy = true
+            applying = true
             try {
                 statusLine = "正在恢复原厂…"
                 Dax.backupParams()
@@ -470,6 +495,7 @@ class TunerState(private val scope: CoroutineScope) {
                 }
                 if (r.startsWith("restored")) gearApplied = 0
             } finally {
+                applying = false
                 busy = false
             }
         }
@@ -602,6 +628,7 @@ class TunerState(private val scope: CoroutineScope) {
         if (busy || mode == svMode) return
         scope.launch {
             busy = true
+            applying = true
             try {
                 statusLine = "正在切换电平补偿…"
                 if (!Dax.writeSvMode(mode)) {
@@ -613,6 +640,7 @@ class TunerState(private val scope: CoroutineScope) {
                 refresh()
                 statusLine = if (r.startsWith("applied")) "电平补偿已生效 ✓ · $r" else "生效失败 ✗ · $r"
             } finally {
+                applying = false
                 busy = false
             }
         }

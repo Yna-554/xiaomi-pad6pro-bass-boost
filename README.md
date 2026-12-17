@@ -9,7 +9,7 @@ Xiaomi Pad 6 Pro (liuqin / 23046RP50C) Dolby DAX speaker tuning: nothing on the 
 
 > **Jump to / 跳转：** [English](#english) · [简体中文](#简体中文)
 >
-> **Current version / 当前版本：** Module 模块 `v0.3.4` (versionCode 16) / Tuner App 调音台 `v0.8.4` (versionCode 13) — see [Releases / 发行版](https://github.com/Yna-554/xiaomi-pad6pro-bass-boost/releases)
+> **Current version / 当前版本：** Module 模块 `v0.3.5` (versionCode 17) / Tuner App 调音台 `v0.8.5` (versionCode 14) — see [Releases / 发行版](https://github.com/Yna-554/xiaomi-pad6pro-bass-boost/releases)
 
 ---
 
@@ -76,11 +76,15 @@ Open an issue with the output and we can tell whether that ROM works and what ne
 ### Features
 
 - **No partition changes**: bind-mount only; restoring stock is just unmounting; uninstalling the module restores everything.
-- **Four sound gears** (first screen):
+- **Three sound gears on first screen + "Extreme Bass / 极致低音" collapsible with three legacy heavy presets**:
   - Stock / 原厂: remove all mounts, back to factory tuning
   - Basic Boost / 基础增强: v0.1.8 original flavor (final v6, Dolby bass enhancer off)
   - Balanced / 平衡模式: Basic Boost + Dolby bass enhancer on
-  - Extreme Bass / 极致低音: Balanced + one more step of EQ boost
+  - **Extreme Bass / 极致低音** (collapsible, legacy heavy presets, ordered from lighter to heavier bass):
+    - Heavy 1 / 偏重一档 (old Basic Boost): same as Balanced (v6 + bass enhancer on)
+    - Heavy 2 / 偏重二档 (old Balanced): EQ 16.5/16/14.5/12.5/8/5.5/3 dB, harm -320,104,120,136 / 54, cal 280, stress 480/480/240/240, enhancer 256 / 220 / 20
+    - Heavy 3 / 偏重三档 (old Extreme Bass): EQ 20/19/17/15/11/8/5/3 dB, harm -320,128,144,160 / 72, cal 360, stress 512/512/256/256, enhancer 384 / 250 / 28 (stress is clamped by the module hard ceiling)
+- **Write dialog**: while writing/mounting/restarting the audio service, a modal "正在写入音效，请勿关闭软件" dialog with a spinner is shown and cannot be dismissed.
 - **Driver Protection** (red switch):
   - On: **full power at low/medium volume; at high volume the stock limiting parameters are written back** (stock stress / distortion protection / MBDrc)
   - Off: high volume also runs the full tuning (a red risk warning pops up and stays on the card)
@@ -113,7 +117,7 @@ Open an issue with the output and we can tell whether that ROM works and what ne
 ### Usage (three-page tuner)
 
 **Page 1 · Main**
-- Four gears at the top + "应用并生效" (Apply) button
+- Three gears at the top + "极致低音" collapsible (three legacy heavy presets) + "应用并生效" (Apply) button
 - **Driver Protection** card: protection switch → (red warning when off) → virtual bass switch → virtual bass zone (3 options) → low-frequency EQ guard
 - Low-volume level (3 options): `+6 dB` / `+3 dB` / off (stock curve)
 - "详细调整" (Advanced details) collapsible: core EQ, virtual bass parameters, loudness compensation and other raw parameters
@@ -136,13 +140,15 @@ Open an issue with the output and we can tell whether that ROM works and what ne
 
 ### Parameter reference
 
-**Four gears** (`speaker_volume_low`, `speaker_landscape`, `speaker_portrait` are written identically; with protection on, `speaker_volume_high` is written back to stock limiting)
+**Three first-screen gears + three legacy heavy gears in the "极致低音" collapsible** (`speaker_volume_low`, `speaker_landscape`, `speaker_portrait` are written identically; with protection on, `speaker_volume_high` is written back to stock limiting)
 
 | Gear | EQ 47/141/234/328/469/656/844/1031 Hz (0.1 dB) | Dolby bass enhancer | Virtual bass harmgains / overall | Calibration | Stress | Bass boost / cutoff / width |
 |---|---|---|---|---|---|---|
 | Basic Boost (v0.1.8 flavor) | 150/150/130/110/60/45/0/0 | off | -320,88,104,120 / 44 (overridden by zone when virtual bass is on) | 240 | 432,432,224,224 | 192 / 200 / 16 |
 | Balanced | 150/150/130/110/60/45/0/0 | on | same as above | 240 | 432,432,224,224 | 192 / 200 / 16 |
-| Extreme Bass | 165/160/145/125/80/55/30/0 | on | same as above | 240 | 432,432,224,224 | 192 / 200 / 16 |
+| Heavy 1 (old Basic Boost) | 150/150/130/110/60/45/0/0 | on | same as above | 240 | 432,432,224,224 | 192 / 200 / 16 |
+| Heavy 2 (old Balanced) | 165/160/145/125/80/55/30/0 | on | -320,104,120,136 / 54 | 280 | 480,480,240,240 (clamped to 432,432,224,224) | 256 / 220 / 20 |
+| Heavy 3 (old Extreme Bass) | 200/190/170/150/110/80/50/30 | on | -320,128,144,160 / 72 | 360 | 512,512,256,256 (clamped to 432,432,224,224) | 384 / 250 / 28 |
 
 **Virtual bass zones** (override the `virtual-bass-*` five items of the gears above)
 
@@ -253,11 +259,15 @@ wc -c /vendor/etc/audio_policy_engine_stream_volumes.xml
 ### 特性
 
 - **不改分区**：只 bind-mount 覆盖，恢复原厂只需摘挂载；随时可卸载模块还原。
-- **四档音效**（首屏直接选）：
+- **三档首屏音效 +「极致低音」折叠（三档旧版偏重音效）**：
   - 原厂：摘掉全部挂载，回到出厂调音
   - 基础增强：v0.1.8 原味（定稿 v6，杜比低音增强关）
   - 平衡模式：基础增强 + 开杜比低音增强
-  - 极致低音：平衡模式 + 再拉一档 EQ
+  - **极致低音**（折叠区内三档，按低音由弱到强排序）：
+    - 偏重 · 一档（旧基础增强）：与平衡模式同款（v6 + 低音增强开）
+    - 偏重 · 二档（旧平衡模式）：EQ 16.5/16/14.5/12.5/8/5.5/3 dB，谐波 -320,104,120,136 / 54，校准 280，应力 480/480/240/240，低音增强 256 / 220 Hz / 20
+    - 偏重 · 三档（旧极致低音）：EQ 20/19/17/15/11/8/5/3 dB，谐波 -320,128,144,160 / 72，校准 360，应力 512/512/256/256，低音增强 384 / 250 Hz / 28（应力由模块硬上限钳制）
+- **写入弹窗**：写入参数 / 挂载 / 热重启音频服务期间显示不可关闭的「正在写入音效，请勿关闭软件」加载弹窗。
 - **单元保护**（红色开关）：
   - 开：**中低音量满血，大音量档整段写回原厂限幅参数**（原厂应力/失真保护/MBDrc）
   - 关：大音量也跑满档调音（会弹红色风险警告，关掉后卡内常驻警示）
@@ -290,7 +300,7 @@ wc -c /vendor/etc/audio_policy_engine_stream_volumes.xml
 ### 使用说明（三页调音台）
 
 **第一页 · 主要调整**
-- 顶部四档音效 + 「应用并生效」按钮
+- 顶部三档音效 +「极致低音」折叠（旧版三档偏重音效）+ 「应用并生效」按钮
 - **单元保护**卡：保护开关 →（关闭时红字警告）→ 虚拟低音开关 → 虚拟低音分区三档 → 低频 EQ 收敛
 - 小音量电平三档：`+6 dB` / `+3 dB` / 关闭（原厂曲线）
 - 「详细调整」折叠区：核心 EQ、虚拟低频各项、响度补偿等原始参数
@@ -313,13 +323,15 @@ wc -c /vendor/etc/audio_policy_engine_stream_volumes.xml
 
 ### 参数速查
 
-**四档音效**（`speaker_volume_low`、`speaker_landscape`、`speaker_portrait` 三段同写；受保护时 `speaker_volume_high` 写回原厂限幅）
+**首屏三档 +「极致低音」折叠内三档**（`speaker_volume_low`、`speaker_landscape`、`speaker_portrait` 三段同写；受保护时 `speaker_volume_high` 写回原厂限幅）
 
 | 档位 | EQ 47/141/234/328/469/656/844/1031 Hz（0.1 dB） | 杜比低音增强 | 虚拟低音 harmgains / overall | 校准 cal | 应力 stress | 低音增强 boost / cutoff / width |
 |---|---|---|---|---|---|---|
 | 基础增强（v0.1.8 原味） | 150/150/130/110/60/45/0/0 | 关 | -320,88,104,120 / 44（开虚拟低音时由分区覆盖） | 240 | 432,432,224,224 | 192 / 200 / 16 |
 | 平衡模式 | 150/150/130/110/60/45/0/0 | 开 | 同上 | 240 | 432,432,224,224 | 192 / 200 / 16 |
-| 极致低音 | 165/160/145/125/80/55/30/0 | 开 | 同上 | 240 | 432,432,224,224 | 192 / 200 / 16 |
+| 偏重 · 一档（旧基础增强） | 150/150/130/110/60/45/0/0 | 开 | 同上 | 240 | 432,432,224,224 | 192 / 200 / 16 |
+| 偏重 · 二档（旧平衡模式） | 165/160/145/125/80/55/30/0 | 开 | -320,104,120,136 / 54 | 280 | 480,480,240,240（钳制到 432,432,224,224） | 256 / 220 / 20 |
+| 偏重 · 三档（旧极致低音） | 200/190/170/150/110/80/50/30 | 开 | -320,128,144,160 / 72 | 360 | 512,512,256,256（钳制到 432,432,224,224） | 384 / 250 / 28 |
 
 **虚拟低音分区**（覆盖上面档位的 `virtual-bass-*` 五项）
 

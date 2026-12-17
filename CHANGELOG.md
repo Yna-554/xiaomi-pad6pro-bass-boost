@@ -1,3 +1,17 @@
+# 变更日志
+
+## 2026-12-17（3） v0.3.5（App v0.8.5，versionCode 17 / 14）—— 首屏三档 +「极致低音」折叠收纳旧版偏重三档 + 写入音效加载弹窗
+
+- 用户反馈现版本音效「差一些」，要求把之前偏重的三档音效加回，并单开「极致低音」折叠、按低音从弱到强排序
+- 首屏「音效档位」只保留三档：原厂 / 基础增强（v0.1.8 原味，低音增强关）/ 平衡模式（基础增强 + 杜比低音增强开）
+- 新增「极致低音」折叠卡（默认收起，可展开/收起），收纳 v0.3.3 时代三档偏重音效（低音由弱到强）：
+  - 偏重 · 一档（旧基础增强）= 平衡模式同款（v6 EQ 150/150/130/110/60/45，谐波 -320,88,104,120 / 44，cal 240，应力 432/432/224/224，boost 192 / 200 / 16，低音增强开）
+  - 偏重 · 二档（旧平衡模式）= EQ 165/160/145/125/80/55/30，谐波 -320,104,120,136 / 54，cal 280，应力 480/480/240/240（模块钳到 432/432/224/224），boost 256 / 220 / 20，低音增强开
+  - 偏重 · 三档（旧极致低音）= EQ 200/190/170/150/110/80/50/30，谐波 -320,128,144,160 / 72，cal 360，应力 512/512/256/256（模块钳到 432/432/224/224），boost 384 / 250 / 28，低音增强开
+- 新增模态加载弹窗：写入参数 / 恢复原厂 / 切换小音量电平时显示「正在写入音效，请勿关闭软件」+ 转圈进度，期间不可关闭
+- 代码：`TunerState.kt`（GEARS / GEAR_TUNES 扩为 6 档，新增 `applying` 状态）；`TunerPages.kt`（首屏三档 + 折叠卡 + 文案）；`TunerShell.kt`（AlertDialog 弹窗）
+- 版本：App v0.8.4→v0.8.5（versionCode 13→14），模块 v0.3.4→v0.3.5（versionCode 16→17）；顺带修复 `module.prop` 中 v0.3.1 起描述文本错位到 `LATESTARTSERVICE=true` 行尾的问题，描述合并回 `description` 单行
+- 模块脚本、种子 defaults/dax-default.xml、stream_volumes 零变更；重打包 `v0.3.5/audio-lab-v0.3.5.zip`，README / src/app/README / v0.3.5/README / logs/build-v0.3.5.log 同步
 ## 2026-12-17（2）— 开源协议定为 GPL-3.0 + README 末尾加 AI 开发声明（文档改动，版本不变）
 
 - 新增根目录 `LICENSE`（GNU General Public License v3.0 官方全文，674 行）
@@ -18,8 +32,6 @@
 - 三档的 harmgains -320,88,104,120 / overall 44、cal 240、stress 432/432/224/224、boost 192 / cutoff 200 / width 16 统一回 v6 值（旧档位 2/3 的更高谐波/应力/增强幅度已撤下）
 - TunerState.kt：GearTune 增加 assOn，gearProfileEdits(vbOn, bassOn) 按档位写 ass-enhancer-enable
 - 模块脚本与种子 defaults/dax-default.xml（seed 5）未变；重打包 zip，README / README(app) 版本行与四档参数表同步
-# 变更日志
-
 ## 2026-12-16（10）— 文档：GitHub 版 README + ROM 兼容性调查（文档改动，版本不变）
 
 ### 改动

@@ -69,12 +69,14 @@ internal fun MainTunePage(state: TunerState) {
     val snapshot = state.snapshot
     val busy = state.busy
     var detailOpen by remember { mutableStateOf(false) }
+    var heavyOpen by remember { mutableStateOf(false) }
 
     PageScaffold {
-        // ── 音效档位：原厂 / 基础增强 / 平衡模式 / 极致低音 ──
+        // ── 音效档位（首屏）：原厂 / 基础增强 / 平衡模式 ──
         GroupSectionHeader("音效档位")
         FolkCard(modifier = inset) {
-            GEARS.forEachIndexed { i, gear ->
+            for (i in 0..2) {
+                val gear = GEARS[i]
                 if (i > 0) RowDivider(true)
                 ChoiceRow(
                     title = if (state.gearApplied == i) "${gear.first} · 当前生效" else gear.first,
@@ -82,6 +84,43 @@ internal fun MainTunePage(state: TunerState) {
                     summary = gear.second,
                     onClick = { if (!busy) state.selectGear(i) },
                 )
+            }
+        }
+        GroupSpacer()
+
+        // ── 极致低音（折叠）：旧版三档偏重音效，按低音由弱到强 ──
+        FolkCard(modifier = inset) {
+            SettingRow(
+                title = "极致低音" + if (state.gearSel in 3..5) " · 已选：${GEARS[state.gearSel].first}" else "",
+                summary = if (heavyOpen) "点此收起 · 旧版三档偏重音效（低音由弱到强：一档 → 三档）"
+                else "旧版三档偏重音效（低音由弱到强：一档 → 三档）· 点此展开",
+                enabled = !busy,
+                onClick = { heavyOpen = !heavyOpen },
+                trailing = {
+                    Icon(
+                        imageVector = if (heavyOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = if (heavyOpen) "收起极致低音" else "展开极致低音",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            )
+            AnimatedVisibility(
+                visible = heavyOpen,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                Column {
+                    for (i in 3..5) {
+                        val gear = GEARS[i]
+                        RowDivider(true)
+                        ChoiceRow(
+                            title = if (state.gearApplied == i) "${gear.first} · 当前生效" else gear.first,
+                            selected = state.gearSel == i,
+                            summary = gear.second,
+                            onClick = { if (!busy) state.selectGear(i) },
+                        )
+                    }
+                }
             }
         }
         GroupSpacer()
@@ -407,7 +446,7 @@ internal fun OthersPage(state: TunerState) {
             )
             SettingRow(
                 title = "调音段怎么用",
-                summary = "DAX 会按音量与横竖屏自动切换 tuning（小音量→低音量档）。在「主要调整」页展开「详细调整」后选要调的档依次手调单个参数；首屏四档音效会自动写低音量三段。",
+                summary = "DAX 会按音量与横竖屏自动切换 tuning（小音量→低音量档）。在「主要调整」页展开「详细调整」后选要调的档依次手调单个参数；首屏音效档位（原厂/基础增强/平衡模式）与「极致低音」折叠里的三档会自动写低音量三段。",
             )
             SettingRow(
                 title = "恢复原厂",
@@ -428,8 +467,8 @@ internal fun OthersPage(state: TunerState) {
         GroupSectionHeader("关于")
         FolkCard(modifier = inset) {
             SettingRow(
-                title = "AudioLab 调音台 v0.8.4",
-                summary = "FolkShell UI 框架主体 · 三页式调音台 · 首屏四档音效（原厂 / 基础增强=v0.1.8 原味 / 平衡模式=开低音增强 / 极致低音=再拉 EQ）+ 单元保护开关（内含虚拟低音开关 + 虚拟低音分区 最大寿命/平衡/最佳低音，默认平衡 180 Hz + 低频 EQ 收敛开关）+ 小音量电平三档 + 应用按钮，详细调整折叠 · 配套模块 audio_lab v0.3.4+（com.audiolab.tuner）",
+                title = "AudioLab 调音台 v0.8.5",
+                summary = "FolkShell UI 框架主体 · 三页式调音台 · 首屏三档音效（原厂 / 基础增强=v0.1.8 原味 / 平衡模式=开低音增强）+「极致低音」折叠三档旧版偏重音效（一档→三档，低音由弱到强）+ 单元保护开关（内含虚拟低音开关 + 虚拟低音分区 最大寿命/平衡/最佳低音，默认平衡 180 Hz + 低频 EQ 收敛开关）+ 小音量电平三档 + 写入音效加载弹窗，详细调整折叠 · 配套模块 audio_lab v0.3.5+（com.audiolab.tuner）",
             )
         }
         GroupSpacer()

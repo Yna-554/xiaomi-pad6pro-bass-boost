@@ -42,6 +42,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -249,6 +251,27 @@ fun TunerShell(
                     }
                 }
             }
+        }
+
+        // 正在写入音效：模态加载弹窗（写入参数 / 挂载 / 热重启音频服务期间禁止操作）
+        if (tuner.applying) {
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("正在写入音效") },
+                text = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(28.dp),
+                            strokeWidth = 3.dp,
+                        )
+                        Text("正在写入音效，请勿关闭软件")
+                    }
+                },
+                confirmButton = {},
+            )
         }
     }
 }

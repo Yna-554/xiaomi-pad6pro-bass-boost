@@ -1,6 +1,6 @@
 # AudioLab 调音台 App — 工程说明
 
-- 本目录是**完整可构建工程**（v0.8.4 / versionCode 13，applicationId `com.audiolab.tuner`），Gradle 8.10 + AGP 8.7.3 + Kotlin 2.0.21 + JDK 17 + compileSdk 35。
+- 本目录是**完整可构建工程**（v0.8.5 / versionCode 14，applicationId `com.audiolab.tuner`），Gradle 8.10 + AGP 8.7.3 + Kotlin 2.0.21 + JDK 17 + compileSdk 35。
 - 来源：v0.4.2 源码原在源主机（离线）不可得；v0.5.0 于 HOOMPC2 以「FolkShell 框架源码（`D:\APP\FolkShell\src`）+ 反编译自 v0.4.2 APK 的 tuner 语义」重建并改造 UI。
 
 ## 目录
