@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.folkshell.shell.theme.LocalTokens
@@ -47,11 +48,13 @@ import com.folkshell.shell.tuner.TUNINGS
 import com.folkshell.shell.tuner.TunerState
 import com.folkshell.shell.tuner.VB_ZONES
 import com.folkshell.shell.tuner.fmtDb
+import com.folkshell.shell.tuner.openSoundEffect
 import com.folkshell.shell.ui.components.ChipGrid
 import com.folkshell.shell.ui.components.ChoiceRow
 import com.folkshell.shell.ui.components.FolkCard
 import com.folkshell.shell.ui.components.GroupSectionHeader
 import com.folkshell.shell.ui.components.GroupSpacer
+import com.folkshell.shell.ui.components.NavRow
 import com.folkshell.shell.ui.components.PageScaffold
 import com.folkshell.shell.ui.components.RowDivider
 import com.folkshell.shell.ui.components.SettingRow
@@ -66,6 +69,7 @@ import com.folkshell.shell.ui.components.SwitchRow
 internal fun MainTunePage(state: TunerState) {
     val tokens = LocalTokens.current
     val inset = Modifier.padding(horizontal = tokens.screenPadding)
+    val context = LocalContext.current
     val snapshot = state.snapshot
     val busy = state.busy
     var detailOpen by remember { mutableStateOf(false) }
@@ -147,6 +151,21 @@ internal fun MainTunePage(state: TunerState) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp),
+            )
+        }
+        GroupSpacer()
+
+        // ── 音质音效入口（系统 MiSound 设置页）──
+        GroupSectionHeader("音质音效")
+        FolkCard(modifier = inset) {
+            NavRow(
+                title = "音质音效",
+                summary = if (state.bbActive) {
+                    "当前已选择 Bass Boost ✓ · 点此进入系统音质音效设置"
+                } else {
+                    "进入系统音质音效设置，把「音效选择」设为 Bass Boost（只有 Bass Boost 通道使用本调音）"
+                },
+                onClick = { openSoundEffect(context) },
             )
         }
         GroupSpacer()
@@ -442,7 +461,7 @@ internal fun OthersPage(state: TunerState) {
         FolkCard(modifier = inset) {
             SettingRow(
                 title = "调音怎么生效",
-                summary = "点「保存并生效」→ 把改动合并写入 /data/adb/audio-lab/params/dax-default.xml → 模块 apply.sh 挂载覆盖并热重启音频服务（约 1 秒静音）→ 状态显示「已生效 ✓」。挂载哈希与参数哈希一致即已生效。",
+                summary = "点「应用并生效」→ 把改动写入 /data/adb/audio-lab/params/dax-default.xml → 模块 apply.sh 同步成 /data/vendor/dolby/dax-extra.xml 的 Bass Boost（speaker_bb*）通道并热重建 DAX 库，原厂杜比保持不变。随后在系统「音质音效」里把音效选择设为 Bass Boost 即生效；切换原厂杜比与 Bass Boost 不断音、无需重启。",
             )
             SettingRow(
                 title = "调音段怎么用",
@@ -467,8 +486,13 @@ internal fun OthersPage(state: TunerState) {
         GroupSectionHeader("关于")
         FolkCard(modifier = inset) {
             SettingRow(
-                title = "AudioLab 调音台 v0.8.5",
-                summary = "FolkShell UI 框架主体 · 三页式调音台 · 首屏三档音效（原厂 / 基础增强=v0.1.8 原味 / 平衡模式=开低音增强）+「极致低音」折叠三档旧版偏重音效（一档→三档，低音由弱到强）+ 单元保护开关（内含虚拟低音开关 + 虚拟低音分区 最大寿命/平衡/最佳低音，默认平衡 180 Hz + 低频 EQ 收敛开关）+ 小音量电平三档 + 写入音效加载弹窗，详细调整折叠 · 配套模块 audio_lab v0.3.5+（com.audiolab.tuner）",
+                title = "AudioLab 调音台 v0.9.0",
+                summary = "双杜比 Bass Boost 方案：保留原厂杜比不动，调音写入 dax-extra.xml 的 speaker_bb* 通道；「音质音效」选择 Bass Boost 后热切换、不断音。配套内置 Bass Boost Hook（自动安装/更新）+ 首屏音质音效入口 + 写入后未选 Bass Boost 时的引导弹窗。",
+            )
+            RowDivider(true)
+            SettingRow(
+                title = "Bass Boost Hook 模块",
+                summary = state.hookStatus + " · 包名 com.audiolab.dualboost · 需在 Vector/LSPosed 中启用并勾选「音质音效」与「系统框架」作用域",
             )
         }
         GroupSpacer()

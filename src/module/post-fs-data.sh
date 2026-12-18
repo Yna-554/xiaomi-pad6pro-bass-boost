@@ -1,6 +1,7 @@
 #!/system/bin/sh
 # Audio Lab — post-fs-data
-# 职责：1) 启动计数 + 自禁用（防无限重启）  2) 校验并 bind-mount 杜比配置
+# 职责：1) 启动计数 + 自禁用（防无限重启）
+#       2) 校验后同步 OEM extra tuning（不改原厂 dax-default）+ bind-mount 电平补偿
 # 原则：任何一步失败都直接退出，绝不阻塞开机；不改 /vendor，只做挂载
 
 MODDIR=${0%/*}
@@ -27,7 +28,8 @@ fi
 # restore.sh 置了 stock 标记 = 用户要求保持原厂，重启也不自动挂载；
 # App 再次「保存并生效」（apply.sh）会清除该标记
 if [ -f "$STATE/stock" ]; then
-    log "stock 模式（用户已恢复原厂），跳过挂载"
+    rm -f /data/vendor/dolby/dax-extra.xml 2>/dev/null
+    log "stock 模式（用户已恢复原厂），跳过挂载并清除 OEM extra"
     exit 0
 fi
 
@@ -100,7 +102,12 @@ if ! al_validate "$DST"; then
     exit 0
 fi
 
-al_mount_all "$DST"
+# 双杜比：不覆盖原厂 dax-default.xml（清掉可能残留的旧挂载），
+# 把当前调音同步成 OEM extra tuning（speaker_bb*），让 Bass Boost 通道生效。
+for t in $AL_TARGETS; do al_try_umount "$t"; done
+if ! al_sync_extra "$DST"; then
+    log "extra 同步失败，保持旧 extra（或原厂）"
+fi
 
 # 小音量电平补偿：按档位准备模板，存在且校验通过才挂
 al_sv_prepare

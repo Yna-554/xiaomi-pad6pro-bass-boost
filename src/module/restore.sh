@@ -1,8 +1,8 @@
 #!/system/bin/sh
-# Audio Lab — 一键回滚到原厂
+# Audio Lab — 一键回滚到原厂（双杜比版）
 # 用法（需要 root）：sh /data/adb/modules/audio_lab/restore.sh
 # 输出（供 App 解析）：restored mounts=0 db=ok / failed: 原因
-# 效果：摘两份挂载（失败懒卸载兜底）+ 重建 DAX 库 + 置 stock 标记
+# 效果：摘两份挂载 + 清除 OEM extra + 重建 DAX 库 + 置 stock 标记
 #       （重启后不再自动挂载）；不删参数文件，方便再次 apply
 
 MODDIR=${0%/*}
@@ -15,19 +15,28 @@ if ! al_lock; then
 fi
 
 al_umount_all
+# 双杜比：清除 OEM extra，并把音效选择回退到原厂杜比
+rm -f /data/vendor/dolby/dax-extra.xml 2>/dev/null
+settings put global audio_lab_bassboost 0 2>/dev/null
+settings put global audio_lab_bb_ready 0 2>/dev/null
+al_log "restore: 已清除 OEM extra 并重置 Bass Boost 标志"
 al_invalidate_dax_db
 # stock 标记：post-fs-data 见到它就跳过挂载，保证「恢复原厂」跨重启有效
 touch "$AL_STATE/stock" 2>/dev/null && al_log "restore: 已置 stock 标记（重启后保持原厂）"
+
 al_restart_dms
+sleep 2
 db=timeout
 try=1
 while [ $try -le 3 ]; do
-    if [ $try -gt 1 ]; then al_restart_dms; fi
-    if al_wait_dax_db; then
+    if al_trigger_dms none 12000; then
         db=ok
         break
     fi
+    al_log "restore: 第 $try 次触发后未等到库重建"
     al_invalidate_dax_db
+    al_restart_dms
+    sleep 2
     try=$((try + 1))
 done
 if [ "$db" = "ok" ]; then

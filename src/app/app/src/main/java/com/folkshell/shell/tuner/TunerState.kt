@@ -1,5 +1,6 @@
 package com.folkshell.shell.tuner
 
+import android.content.Context
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -285,7 +286,10 @@ internal fun parseAttrs(spec: FSpec, raw: String?): List<Int> {
  * 整个 App 共享的一份调音台状态。
  * 改动缓存在 [edits] / [pEdits]，点「保存并生效」时才合并进 XML 并写回设备。
  */
-class TunerState(private val scope: CoroutineScope) {
+class TunerState(
+    private val scope: CoroutineScope,
+    private val appContext: Context,
+) {
 
     var xmlText by mutableStateOf<String?>(null)
     var selected by mutableStateOf("speaker_volume_low")
@@ -296,6 +300,14 @@ class TunerState(private val scope: CoroutineScope) {
     var busy by mutableStateOf(false)
     /** 正在写参数文件 / 热生效（用于全屏「正在写入音效，请勿关闭软件」弹窗） */
     var applying by mutableStateOf(false)
+    /** 写入完成后若系统音效选择不是 Bass Boost，弹出提示（含可点击的「点击这里」） */
+    var showBassBoostHint by mutableStateOf(false)
+    /** Bass Boost 当前是否真正生效（flag=1 且 Dolby 设备是 speaker_bb*） */
+    var bbActive by mutableStateOf(false)
+    /** 双杜比 OEM extra 是否就绪（audio_lab_bb_ready=1） */
+    var bbReady by mutableStateOf(false)
+    /** 内置 Hook 模块安装状态文案 */
+    var hookStatus by mutableStateOf("检测中…")
     var syncAll by mutableStateOf(true)
 
     /** 选中的档位：0 原厂 / 1 基础增强 / 2 平衡模式（首屏）；3~5 极致低音折叠内旧版三档（低→高） */
@@ -403,10 +415,16 @@ class TunerState(private val scope: CoroutineScope) {
     }
 
     private suspend fun refresh() {
+        // 顺带确保内置 Bass Boost Hook APK 已安装/更新（同签名覆盖，已有版本会快速跳过）
+        hookStatus = DualBoostHook.ensureInstalled(appContext)
         val t = Dax.load()
         xmlText = t
         mountedHash = Dax.mountedHash()
         paramsHash = Dax.paramsHash()
+        val bbFlag = Root.run("settings get global audio_lab_bassboost 2>/dev/null").trim()
+        bbReady = Root.run("settings get global audio_lab_bb_ready 2>/dev/null").trim() == "1"
+        val dolbyDev = Dax.currentDolbyDevice()
+        bbActive = bbFlag == "1" && dolbyDev.startsWith("speaker_bb")
         protectionOn = t?.let { Dax.boolOf(it, "speaker_volume_high", "regulator-enable") } ?: true
         svMode = Dax.readSvMode()
         // 分区与收敛状态从低音量档反推（DAX 参数即状态，重装/重启不丢）
@@ -420,10 +438,11 @@ class TunerState(private val scope: CoroutineScope) {
         // 虚拟低音开关状态从 Profile 0 speaker 端点的 virtual-bass-process-enable 反推
         vbOn = t?.let { Dax.parseProfile(it, 0, "speaker")["virtual-bass-process-enable"] }
             ?.let { !it.contains("false") } ?: true
-        statusLine = if (t == null) {
-            "读取失败：确认 audio-lab 模块已安装且有 root"
-        } else {
-            "已读取 ${t.length} 字节 · " + if (mountedHash == paramsHash) "已生效 ✓" else "未挂载（未生效或已恢复原厂）"
+        statusLine = when {
+            t == null -> "读取失败：确认 audio-lab 模块已安装且有 root"
+            bbActive -> "已生效 ✓ · Bass Boost 已选中（$dolbyDev）"
+            bbReady -> "已写入 ✓ · 请在下方「音质音效」中把音效选择设为 Bass Boost"
+            else -> "已读取 ${t.length} 字节 · 当前为原厂杜比（Bass Boost 通道未启用）"
         }
     }
 
@@ -465,8 +484,13 @@ class TunerState(private val scope: CoroutineScope) {
                 val r = Dax.apply()
                 clearEdits()
                 refresh()
-                statusLine = if (r.startsWith("applied")) "已生效 ✓ · $r" else "生效失败 ✗ · $r"
-                if (r.startsWith("applied")) gearApplied = if (gearSel == 0) -1 else gearSel
+                val ok = r.startsWith("applied")
+                statusLine = if (ok) "已生效 ✓ · $r" else "生效失败 ✗ · $r"
+                if (ok) {
+                    gearApplied = if (gearSel == 0) -1 else gearSel
+                    // 写入完成后：系统音效选择若还不是 Bass Boost，提示用户去「音质音效」切过去
+                    if (!Dax.bassBoostEffective()) showBassBoostHint = true
+                }
             } finally {
                 applying = false
                 busy = false
@@ -493,7 +517,12 @@ class TunerState(private val scope: CoroutineScope) {
                     live == null -> "已恢复原厂 ✓ · 但读取原厂文件失败: $r"
                     else -> "已恢复原厂 ✓（重启保持原厂，原调音已备份）· $r"
                 }
-                if (r.startsWith("restored")) gearApplied = 0
+                if (r.startsWith("restored")) {
+                    gearApplied = 0
+                    bbActive = false
+                    bbReady = false
+                    showBassBoostHint = false
+                }
             } finally {
                 applying = false
                 busy = false
@@ -638,7 +667,9 @@ class TunerState(private val scope: CoroutineScope) {
                 svMode = mode
                 val r = Dax.apply()
                 refresh()
-                statusLine = if (r.startsWith("applied")) "电平补偿已生效 ✓ · $r" else "生效失败 ✗ · $r"
+                val ok = r.startsWith("applied")
+                statusLine = if (ok) "电平补偿已生效 ✓ · $r" else "生效失败 ✗ · $r"
+                if (ok && !Dax.bassBoostEffective()) showBassBoostHint = true
             } finally {
                 applying = false
                 busy = false

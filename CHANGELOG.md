@@ -1,5 +1,24 @@
 # 变更日志
 
+## 2026-12-18（3） v0.4.0（versionCode 19，App v0.9.0 / versionCode 15，Bass Boost Hook v1.0.0 / versionCode 8）—— 双杜比（Bass Boost）方案转正 + 调音台集成
+
+- **双杜比架构转正**：原厂杜比继续使用未被修改的 `/vendor/etc/dolby/dax-default.xml`；模块调音写入 OEM extra tuning `/data/vendor/dolby/dax-extra.xml`（`speaker_bb` / `speaker_bb_portrait` / `speaker_bb_high` / `speaker_bb_low`，由 `device_tunings` 映射到 `internal_speaker`），不再 bind-mount 覆盖原厂 `dax-default.xml`
+- **模块脚本（`src/module/`）**：
+  - `common.sh`：新增 `AL_EXTRA`、`al_validate_extra`、`al_sync_extra`、`al_trigger_dms`；无界面触发用 `app_process -Djava.class.path=$MODDIR/tools/dolby-trigger.jar /system/bin com.audiolab.trigger.TriggerMain <none|auto> <timeout>`（Android 17 必须用 `-Djava.class.path`，类名为 `TriggerMain`）
+  - `apply.sh`：校验/钳制 → 同步 extra → `audio_lab_bb_ready=1` → 电平补偿 → `al_restart_audio` → 作废 DAX DB → 按 `audio_lab_bassboost`（1=auto，否则 none）重启 `dms-hal-2-0` → `al_trigger_dms` 最多重试 3 次 → 等待库稳定 → 终检输出 `applied mounts=0 extra=ok sv=… db=ok`；**移除 `am start com.miui.misound/...`、`input keyevent 4`、`am force-stop`，写入不再自动跳转音质音效页**
+  - `restore.sh`：摘挂载、删除 extra、归零 `audio_lab_bassboost` / `audio_lab_bb_ready`、作废 DB、重启 DMS + `al_trigger_dms none` 重试、终检 `restored mounts=0 db=ok`
+  - `post-fs-data.sh`：stock 分支清除 extra；不再挂载 `dax-default`；同步 extra；电平补偿；作废 DB
+  - `service.sh`：开机置 `audio_lab_bb_ready=1/0`；ready 时延迟 3 秒执行 `al_trigger_dms auto/none`；保留 audioserver 健康检查与 `install-apk.sh`
+  - `uninstall.sh`：额外清理 `/data/vendor/dolby/dax-extra.xml` 与 `audio_lab_bassboost` / `audio_lab_bb_ready`
+  - 新增 `tools/dolby-trigger/TriggerMain.java` 与 `tools/dolby-trigger.jar`（2864 B，实机验证 `trigger db=ok dev=speaker_bb_low rc=0`）
+- **Bass Boost Hook（`src/hook/`，`com.audiolab.dualboost`）**：libxposed API 102 模块，`HookEntry.java` 在 `com.miui.misound` 音效选择中注入 Bass Boost 选项（选中写 `Settings.Global.audio_lab_bassboost=1`，AudioEffect `setParameter(4, port0+device)` 热切设备）；`system_server` hook `AudioEffectCenter.setSelectedTuningDevice` 将 `speaker_volume_*` 重映射为 `speaker_bb_*`；依赖 `audio_lab_bb_ready==1`，失败或版本不符自动不注入/退回原逻辑。`build.ps1` 修复 `resources.arsc` 被压缩导致 Android 11+ 安装失败的问题（`NoCompression` + zipalign 4 字节对齐），签名沿用 `debug.jks`（SHA-256 `cf33dff5…9130b`）
+- **调音台 App v0.9.0（`src/app/`，versionCode 15）**：
+  - 新增 `tuner/DualBoost.kt`：启动时自动检测并安装/更新内置 `assets/dualboost-hook.apk`（版本 <8 时经 `/data/local/tmp/audio-lab-dualboost-hook.apk` 执行 `pm install -r -t` 并校验）；`openSoundEffect()` 打开 `com.miui.misound/.HeadsetSettingsActivity`
+  - `DaxTuner.kt`：新增 `Root.writeRootBytes`、`Dax.currentDolbyDevice()`、`Dax.bassBoostEffective()`
+  - `TunerState.kt`：新增 `hookStatus` / `bbActive` / `bbReady` / `showBassBoostHint`；`saveAndApply()` 与 `chooseSvMode()` 成功且 `!Dax.bassBoostEffective()` 时弹引导提示；写入状态改为双杜比语义
+  - `TunerPages.kt` / `TunerShell.kt`：主页新增「音质音效」入口；新增写入后提示弹窗「要想让音效生效，你需要进行额外的步骤。点击这里进入音质音效并且将音效选择设置为BassBoost」——「点击这里」染色加粗可点击（跳转系统音质音效并关闭弹窗），底部「确定」按钮；其他设置页新增 Hook 状态与作用域说明；版本号 v0.9.0
+- **打包与发布**：模块包内置 `apk/audiolab-tuner.apk`（v0.9.0）与 `apk/dualboost-hook.apk`（v1.0.0 兜底）；清理 `tools/build-tmp`；README 双语更新（特性 / 安装 Hook 作用域 / 使用说明 / 工作原理 / 排错 / 仓库结构 / 版本行）；重打包 `v0.4.0/audio-lab-v0.4.0.zip` 并发布 GitHub Release `v0.4.0`，删除测试预发布 `v0.9.0-test`
+
 ## 2026-12-18（2）— 双杜比方案实机可行性验证完成，重写设计文档（文档改动，版本不变）
 
 - 推翻 2026-12-18（1）的「apply.sh/restore.sh 双镜像切换（重启 DMS/audioserver、数秒断音）」方案，改为实测验证的原生双通道热切换方案：

@@ -1,9 +1,11 @@
 #!/system/bin/sh
-# Audio Lab — 热生效
+# Audio Lab — 热生效（双杜比版）
 # 用法（需要 root）：sh /data/adb/modules/audio_lab/apply.sh
-# 输出（供 App 解析）：applied mounts=N db=ok / failed: 原因
-# 流程：锁 → 校验参数 → 重挂两份 dax-default.xml → 作废 DAX 库 →
-#       重启 DMS → 等库重建完成 → 重启 audioserver（约 1 秒静音）→ 终检
+# 输出（供 App 解析）：applied extra=ok db=ok / failed: 原因
+# 流程：锁 → 校验参数 → 钳制硬上限 → 摘掉 dax-default 挂载（保持原厂）→
+#       把调音同步成 /data/vendor/dolby/dax-extra.xml 的 4 个 speaker_bb* tuning →
+#       作废 DAX 库 → 重启 DMS → 无界面触发客户端注册并等库重建 → 重启 audioserver → 终检
+# 说明：原厂杜比走未被覆盖的 dax-default.xml；Bass Boost 走 extra 里的 OEM tuning。
 
 MODDIR=${0%/*}
 [ -f "$MODDIR/common.sh" ] || { echo "failed: common.sh 缺失"; exit 1; }
@@ -32,7 +34,19 @@ fi
 # 硬性单元上限：不论 App/手改写了什么，越界值在这里钳一道（保单元）
 al_guard "$DST"
 
-al_mount_all "$DST"
+# 双杜比：原厂 dax-default.xml 一律不覆盖（摘掉旧版挂载），保持原厂杜比原汁原味
+for t in $AL_TARGETS; do al_try_umount "$t"; done
+
+# 把当前调音同步为 OEM 额外 tuning
+if ! al_sync_extra "$DST"; then
+    al_log "apply: extra 生成失败，保持旧参数"
+    echo "failed: OEM extra 生成失败（未生效）"
+    al_unlock
+    exit 5
+fi
+# extra 已同步成功：Hook 可注入/使用 Bass Boost（DB 若重建失败会回退为 0）
+settings put global audio_lab_bb_ready 1 2>/dev/null
+
 # 小音量电平补偿（可选）：按 params/sv.mode 选模板（std/low/off），off 时不留挂载
 al_sv_prepare
 SV="$AL_PARAMS/stream_volumes.xml"
@@ -43,31 +57,36 @@ if [ -f "$SV" ] && al_validate_sv "$SV"; then
 else
     for t in $AL_SV_TARGETS; do al_try_umount "$t"; done
 fi
-# 取消 stock 标记：用户显式 apply = 退出原厂模式
+# 取消 stock 标记：用户显式 apply = 退出原厂模式（Bass Boost 通道可用）
 rm -f "$AL_STATE/stock" 2>/dev/null
-# DAX 真正的运行时参数在 dax_sqlite3.db：作废旧库 + 重启 DMS 强制从 XML 重导
-# v0.3.6：DMS 偶发重启后 15s 内不重建库（boot.log 18:38:07 db=timeout），
-# 旧逻辑仍继续重启 audioserver 并报 applied → 表面成功、实际还是旧声音。
-# 现在：未等到库就重试（最多 3 次）；库出现后等写稳；audioserver 重启后校验 pid 变化。
+
+# 先重启 audioserver（让 stream_volumes 电平补偿挂载生效），再作废旧库并重启 DMS
+al_restart_audio
 al_invalidate_dax_db
-db=timeout
+
+# 用户当前选中 Bass Boost 才需要重新下发 speaker_bb 设备；否则只重建库
+bbg=$(settings get global audio_lab_bassboost 2>/dev/null | tr -d ' \r\n')
+if [ "$bbg" = "1" ]; then tmode=auto; else tmode=none; fi
+
+dbs=timeout
 try=1
 while [ $try -le 3 ]; do
     al_restart_dms
-    if al_wait_dax_db; then
-        db=ok
+    sleep 2
+    # 无界面工具创建 Dolby AudioEffect 客户端 → DMS 注册 → 重建 dax_sqlite3.db 并下发设备
+    if al_trigger_dms "$tmode" 12000; then
+        dbs=ok
         break
     fi
-    al_log "apply: 第 $try 次 DMS 重启后未等到库重建"
+    al_log "apply: 第 $try 次触发后未等到库重建"
     al_invalidate_dax_db
     try=$((try + 1))
 done
-if [ "$db" = "ok" ]; then
+if [ "$dbs" = "ok" ]; then
     al_wait_dax_stable
 fi
-al_restart_audio
 
-# 终检：dax 两处挂载都在 + 挂载内容与参数一致；若启用电平补偿，其两处也要一致
+# 终检：原厂 dax-default 无挂载（n=0）+ extra 有效；电平补偿若启用则两处一致
 n=0
 for t in $AL_TARGETS; do
     al_is_mounted "$t" && n=$((n + 1))
@@ -76,14 +95,17 @@ m=0
 for t in $AL_SV_TARGETS; do
     al_is_mounted "$t" && m=$((m + 1))
 done
-h1=$(sha256sum "$DST" 2>/dev/null | cut -c1-16)
-h2=$(sha256sum /vendor/etc/dolby/dax-default.xml 2>/dev/null | cut -c1-16)
+ex=0
+if [ -f "$AL_EXTRA" ] && al_validate_extra "$AL_EXTRA"; then
+    ex=1
+fi
+hx=$(sha256sum "$AL_EXTRA" 2>/dev/null | cut -c1-16)
 s1=$(sha256sum "$SV" 2>/dev/null | cut -c1-16)
 s2=$(sha256sum /vendor/etc/audio_policy_engine_stream_volumes.xml 2>/dev/null | cut -c1-16)
 al_unlock
 
 ok=0
-if [ "$n" = "2" ] && [ -n "$h1" ] && [ "$h1" = "$h2" ]; then
+if [ "$n" = "0" ] && [ "$ex" = "1" ]; then
     if [ "$use_sv" = "1" ]; then
         [ "$m" = "2" ] && [ -n "$s1" ] && [ "$s1" = "$s2" ] && ok=1
     else
@@ -91,16 +113,19 @@ if [ "$n" = "2" ] && [ -n "$h1" ] && [ "$h1" = "$h2" ]; then
     fi
 fi
 
-if [ "$ok" = "1" ] && [ "$db" = "ok" ]; then
-    al_log "apply: 完成 mounts=$n sv=$m db=$db hash=$h1"
-    echo "applied mounts=$n sv=$m db=$db"
+if [ "$ok" = "1" ] && [ "$dbs" = "ok" ]; then
+    settings put global audio_lab_bb_ready 1 2>/dev/null
+    al_log "apply: 完成(双杜比) mounts=$n extra=$ex sv=$m db=$dbs ready=1 hash=$hx"
+    echo "applied mounts=0 extra=ok sv=$m db=$dbs"
     exit 0
 fi
 if [ "$ok" = "1" ]; then
-    al_log "apply: 挂载正常但 DAX 库重建失败 db=$db（热生效未完成） hash=$h1"
-    echo "failed: 挂载已写入但 DAX 库重建超时（热生效未完成，请再点一次应用，仍无效请重启）"
+    settings put global audio_lab_bb_ready 0 2>/dev/null
+    al_log "apply: extra 正常但 DAX 库重建失败 db=$dbs（热生效未完成） hash=$hx"
+    echo "failed: extra 已写入但 DAX 库重建超时（热生效未完成，请再点一次应用，仍无效请重启）"
     exit 4
 fi
-al_log "apply: 异常 dax=$n sv=$m hash $h1 vs $h2 / $s1 vs $s2 db=$db"
-echo "failed: 挂载 dax=$n/2 sv=$m/2 哈希不一致 db=$db"
+settings put global audio_lab_bb_ready 0 2>/dev/null
+al_log "apply: 异常 dax=$n extra=$ex sv=$m hash=$hx / $s1 vs $s2 db=$dbs"
+echo "failed: 终检异常 dax=$n extra=$ex sv=$m db=$dbs"
 exit 3

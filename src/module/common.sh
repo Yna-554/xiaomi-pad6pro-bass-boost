@@ -150,6 +150,112 @@ al_mount_sv() {
     return $rc
 }
 
+# ── 双杜比 OEM extra tuning（旁路通道，不改原厂 dax-default.xml）──────────
+# 把当前调音 dax-default.xml 里的 4 个扬声器 tuning 复制成 speaker_bb* 写进
+# /data/vendor/dolby/dax-extra.xml，由 DMS 当作额外 tuning 加载：
+#   speaker_landscape   -> speaker_bb          （横屏/默认）
+#   speaker_portrait    -> speaker_bb_portrait （竖屏）
+#   speaker_volume_low  -> speaker_bb_low      （低音量）
+#   speaker_volume_high -> speaker_bb_high     （高音量）
+AL_EXTRA=/data/vendor/dolby/dax-extra.xml
+
+al_validate_extra() {
+    exf="$1"
+    [ -s "$exf" ] || { al_log "validate_extra: 空文件"; return 1; }
+    grep -q '<device_data' "$exf" || { al_log "validate_extra: 缺 device_data"; return 1; }
+    grep -q '</device_data>' "$exf" || { al_log "validate_extra: 缺闭合"; return 1; }
+    for exnm in speaker_bb speaker_bb_portrait speaker_bb_high speaker_bb_low; do
+        grep -q "tuning name=\"$exnm\"" "$exf" || { al_log "validate_extra: 缺 $exnm"; return 1; }
+    done
+    exn=$(grep -c '<tuning ' "$exf" 2>/dev/null)
+    if [ "$exn" != "4" ]; then
+        al_log "validate_extra: tuning 数异常 $exn"
+        return 1
+    fi
+    exa=$(tr -cd '<' < "$exf" | wc -c)
+    exb=$(tr -cd '>' < "$exf" | wc -c)
+    if [ "$exa" != "$exb" ]; then
+        al_log "validate_extra: 尖括号不配对 $exa/$exb"
+        return 1
+    fi
+    return 0
+}
+
+al_sync_extra() {
+    src="$1"
+    [ -s "$src" ] || { al_log "extra: 源文件不存在"; return 1; }
+    mkdir -p /data/vendor/dolby 2>/dev/null
+    out="$AL_EXTRA.tmp"
+    awk '
+    BEGIN {
+      m["speaker_landscape"]="speaker_bb";
+      m["speaker_portrait"]="speaker_bb_portrait";
+      m["speaker_volume_high"]="speaker_bb_high";
+      m["speaker_volume_low"]="speaker_bb_low";
+      print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>";
+      print "<device_data xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">";
+      print "  <format_version major=\"3\" minor=\"3\" maintenance=\"0\"/>";
+      print "  <tool_version major=\"3\" minor=\"5\" maintenance=\"0\"/>";
+    }
+    /<tuning name="/ {
+      split($0, q, "\"");
+      srcn = q[2];
+      if (srcn in m) {
+        tgt = m[srcn]; inb = 1;
+        line = $0;
+        sub("name=\"" srcn "\"", "name=\"" tgt "\"", line);
+        print line;
+        print "    <device_id id=\"" tgt "\" endpoint_port=\"internal_speaker\"/>";
+      } else { inb = 0 }
+      next;
+    }
+    inb {
+      if ($0 ~ /<\/tuning>/) { print; inb = 0; next }
+      if ($0 ~ /<device_id/) next;
+      print;
+      next;
+    }
+    END {
+      print "  <authorized_technologies sku_name=\"DAX3 Android\" device=\"dax3_android\" bundle=\"DAP MOBILE v1.3\" format=\"2\">";
+      print "    <global_setting virtual_bass_process=\"1\"/>";
+      print "  </authorized_technologies>";
+      print "</device_data>";
+    }
+    ' "$src" > "$out" 2>>"$AL_LOG"
+
+    if ! al_validate_extra "$out"; then
+        al_log "extra: 生成校验失败，保留旧 extra"
+        rm -f "$out" 2>/dev/null
+        return 1
+    fi
+    chown media:media "$out" 2>/dev/null
+    chmod 660 "$out" 2>/dev/null
+    chcon u:object_r:vendor_data_file:s0 "$out" 2>/dev/null
+    mv -f "$out" "$AL_EXTRA" 2>/dev/null || cp -f "$out" "$AL_EXTRA" 2>/dev/null
+    rm -f "$out" 2>/dev/null
+    chown media:media "$AL_EXTRA" 2>/dev/null
+    chmod 660 "$AL_EXTRA" 2>/dev/null
+    al_log "extra: 已同步 $(wc -c < "$AL_EXTRA" 2>/dev/null) B（4 个 speaker_bb* tuning）"
+    return 0
+}
+
+# 无界面触发 DMS 客户端注册并等待 DAX 库重建（替代之前拉起 MiSound 页面再按返回键的做法，
+# 避免每次写入调音都自动跳转到音质音效页）。
+# mode: none = 只重建库；auto = 重建后按当前媒体音量下发 speaker_bb_low / speaker_bb_high
+# Android 17 上 app_process 必须用 -Djava.class.path 指定 jar，环境变量 CLASSPATH 不生效。
+al_trigger_dms() {
+    tmode="${1:-none}"
+    tto="${2:-12000}"
+    tjar="${MODDIR:-$AL_MODDIR}/tools/dolby-trigger.jar"
+    [ -f "$tjar" ] || { al_log "trigger: 缺少 $tjar"; return 1; }
+    tout=$(app_process -Djava.class.path="$tjar" /system/bin com.audiolab.trigger.TriggerMain "$tmode" "$tto" 2>&1)
+    al_log "trigger($tmode): $tout"
+    case "$tout" in
+        *"db=ok"*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 # DAX 运行时配置实际存放在 /data/vendor/dolby/dax_sqlite3.db，
 # DMS 仅在该库缺失时才会从 dax-default.xml 重新导入。
 # 所以改完 XML 必须作废旧库并重启 DMS，否则听感永远是旧参数。
