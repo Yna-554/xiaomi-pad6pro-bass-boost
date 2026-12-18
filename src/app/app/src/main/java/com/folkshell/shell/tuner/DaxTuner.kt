@@ -78,16 +78,6 @@ object Root {
             false
         }
     }
-
-    suspend fun writeRootBytes(path: String, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
-        try {
-            val p = ProcessBuilder("su", "-c", "cat > $path").start()
-            p.outputStream.use { it.write(bytes) }
-            p.waitFor() == 0
-        } catch (e: Exception) {
-            false
-        }
-    }
 }
 
 /**
@@ -284,19 +274,6 @@ object Dax {
     suspend fun apply(): String = Root.run("sh /data/adb/modules/audio_lab/apply.sh 2>&1")
 
     suspend fun restore(): String = Root.run("sh /data/adb/modules/audio_lab/restore.sh 2>&1")
-
-    /** 当前 Dolby 实际激活的 tuning 设备名（如 speaker_volume_low / speaker_bb_low，失败返回空串） */
-    suspend fun currentDolbyDevice(): String {
-        val t = Root.run("dumpsys audio 2>/dev/null | grep -i 'Dolby current' | tail -1")
-        return Regex("""deviceId:\s*([A-Za-z0-9_]+)""").find(t)?.groupValues?.get(1) ?: ""
-    }
-
-    /** Bass Boost 是否真正生效：audio_lab_bassboost=1 且 Dolby 正在用 speaker_bb* 设备 */
-    suspend fun bassBoostEffective(): Boolean {
-        val bb = Root.run("settings get global audio_lab_bassboost 2>/dev/null").trim()
-        if (bb != "1") return false
-        return currentDolbyDevice().startsWith("speaker_bb")
-    }
 
     /** 读电平补偿档位；文件不存在/异常按 std（+6 dB）处理 */
     suspend fun readSvMode(): String = when (val t = Root.run("cat $SV_MODE_PATH 2>/dev/null").trim()) {

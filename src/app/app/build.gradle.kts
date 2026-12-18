@@ -19,8 +19,8 @@ android {
         applicationId = "com.audiolab.tuner"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "0.9.0"
+        versionCode = 14
+        versionName = "0.8.5"
         vectorDrawables.useSupportLibrary = true
         resourceConfigurations += listOf("zh", "zh-rTW", "en")
     }

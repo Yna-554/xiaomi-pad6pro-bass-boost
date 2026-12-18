@@ -1,6 +1,6 @@
 # AudioLab 调音台 App — 工程说明
 
-- 本目录是**完整可构建工程**（v0.9.0 / versionCode 15，applicationId `com.audiolab.tuner`），Gradle 8.10 + AGP 8.7.3 + Kotlin 2.0.21 + JDK 17 + compileSdk 35。v0.9.0 集成双杜比 Bass Boost 通道：主页「音质音效」入口、写入后 Bass Boost 引导提示、内置并自动安装 `assets/dualboost-hook.apk`（Bass Boost Hook v1.0.0）。
+- 本目录是**完整可构建工程**（v0.8.5 / versionCode 14，applicationId `com.audiolab.tuner`），Gradle 8.10 + AGP 8.7.3 + Kotlin 2.0.21 + JDK 17 + compileSdk 35。
 - 来源：v0.4.2 源码原在源主机（离线）不可得；v0.5.0 于 HOOMPC2 以「FolkShell 框架源码（`D:\APP\FolkShell\src`）+ 反编译自 v0.4.2 APK 的 tuner 语义」重建并改造 UI。
 
 ## 目录
@@ -22,9 +22,7 @@ src\app\
       ui\TunerShell.kt                         # 外壳：顶栏 barSurface + 底栏/悬浮栏/Rail + HorizontalPager 三页
       ui\TunerPages.kt                         # 三页：MainTunePage / AdvancedTunePage / OthersPage + FieldControl
       tuner\DaxTuner.kt                        # Dax / FSpec / FKind / TunerEdits / TuningSnapshot / Root / buildAttrs
-      tuner\TunerState.kt                      # 状态与动作：refreshNow / saveAndApply / restoreOriginal / selectGear / applyGear / discardAndReload / Bass Boost 状态与提示
-      tuner\DualBoost.kt                       # Bass Boost Hook 自动安装（双签名覆盖）与跳转系统音质音效页
-    assets\dualboost-hook.apk                  # 内置 Bass Boost Hook（v1.0.0 / versionCode 8；由 src\hook\build.ps1 构建后复制）
+      tuner\TunerState.kt                      # 状态与动作：refreshNow / saveAndApply / restoreOriginal / selectGear / applyGear / discardAndReload
     res\                                       # 图标 / 主题 / strings（app_name=AudioLab 调音台；nav_home/nav_modules/nav_settings=主要调整/高级/其他设置）
   README.md                                    # 本文件
   recovery-fragments.md                        # 旧版轨迹片段（仅供比对，已过时）

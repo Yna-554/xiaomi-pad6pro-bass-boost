@@ -18,6 +18,3 @@ desktop.ini
 # Python
 __pycache__/
 *.pyc
-
-# apksigner v4 idsig
-*.idsig

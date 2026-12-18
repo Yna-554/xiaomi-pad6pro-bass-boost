@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Settings
@@ -48,7 +47,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -77,8 +75,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,7 +91,6 @@ import com.folkshell.shell.theme.LocalTokens
 import com.folkshell.shell.theme.NavMode
 import com.folkshell.shell.theme.VenueMaterial
 import com.folkshell.shell.tuner.TunerState
-import com.folkshell.shell.tuner.openSoundEffect
 import com.folkshell.shell.ui.components.TopBarHeight
 import com.folkshell.shell.ui.components.barSurface
 import com.folkshell.shell.ui.components.folkClick
@@ -127,8 +122,7 @@ fun TunerShell(
     val scope = rememberCoroutineScope()
     var tabJob by remember { mutableStateOf<Job?>(null) }
 
-    val context = LocalContext.current
-    val tuner = remember { TunerState(scope, context.applicationContext) }
+    val tuner = remember { TunerState(scope) }
     LaunchedEffect(Unit) { tuner.refreshNow() }
 
     val widthDp = LocalConfiguration.current.screenWidthDp
@@ -277,45 +271,6 @@ fun TunerShell(
                     }
                 },
                 confirmButton = {},
-            )
-        }
-
-        // 写入完成提示：系统「音效选择」还不是 Bass Boost 时，引导用户去音质音效切换
-        if (tuner.showBassBoostHint) {
-            val hintText = "要想让音效生效，你需要进行额外的步骤。点击这里进入音质音效并且将音效选择设置为Bass Boost"
-            val linkStart = hintText.indexOf("点击这里")
-            val linkEnd = linkStart + "点击这里".length
-            val annotated = buildAnnotatedString {
-                append(hintText)
-                addStyle(
-                    SpanStyle(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    linkStart,
-                    linkEnd,
-                )
-            }
-            AlertDialog(
-                onDismissRequest = { tuner.showBassBoostHint = false },
-                title = { Text("还需要一步") },
-                text = {
-                    ClickableText(
-                        text = annotated,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        onClick = { offset ->
-                            if (offset in linkStart until linkEnd) {
-                                tuner.showBassBoostHint = false
-                                openSoundEffect(context)
-                            }
-                        },
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = { tuner.showBassBoostHint = false }) { Text("确定") }
-                },
             )
         }
     }
