@@ -1,5 +1,16 @@
 # 变更日志
 
+## 2026-12-18（2）— 双杜比方案实机可行性验证完成，重写设计文档（文档改动，版本不变）
+
+- 推翻 2026-12-18（1）的「apply.sh/restore.sh 双镜像切换（重启 DMS/audioserver、数秒断音）」方案，改为实测验证的原生双通道热切换方案：
+  - OEM 额外调音文件 `/data/vendor/dolby/dax-extra.xml`（与 dax-default.xml 同格式，`format_version` 3.3.0），额外 `<tuning>`+`<device_id>` 自动入库为 `device_tunings(custom_name='oem', port='internal_speaker')`，不改原厂 XML、不需 bind mount
+  - AudioEffect（type `ec7178ec-…` / impl `9d4921da-…`，session 0）`setParameter(4, int32 port + device_id UTF-8)` = `DapEffectContext::setSelectedTuningDevice` 运行时热切换 tuning 设备：实测 port 0=internal_speaker，logcat `Complete setting port[internal_speaker] use tuning device[speaker_bb_test]` + `onDapParamUpdate()`，零服务重启、零断音
+  - 反编译 MiSound 251117 确认 hook 点：`t.h` 的 `effect_selection` DropDownPreference（字段 f9307B）、`V0()`/`I0(Object)`/`D0()`，切换底层用 `c.C0128a`（DolbyAudioEffect，param 5 原始命令）
+  - 反编译 miui-services.jar 确认 system_server `DolbyEffectController` 会在音量跨阈值/旋转/设备变化时调用 `AudioEffectCenter.setSelectedTuningDevice(port, deviceId)` 选 `speaker_volume_low/high` 等，需在 system_server 侧 hook 该汇聚点做 `speaker_volume_* → speaker_bb_*` 重映射，保证 Bass Boost 下单元保护继续生效
+  - 冗余：hook 纯增量，版本白名单（MiSound 251117）+ 结构校验 + 紧急开关；hook/extra XML 任一失败均退回原厂杜比且不影响 v0.3.6 原逻辑
+- 设备实测后已清理：删除测试 dax-extra.xml、重建干净 dax 数据库、恢复音量与模块挂载状态
+- 重写 `docs/sound-effect-hook-design.md` 为验证结果 + 实施方案 + 验收用例 + 待实施清单
+
 ## 2026-12-18（1）— 系统「音质音效」双模式（Bass Boost）方案设计（文档改动，版本不变）
 
 - 新增 `docs/sound-effect-hook-design.md`：规划在系统 音质音效 → 音效选择 中注入「Bass Boost」项（原厂杜比 ↔ 模块调音切换，复用 apply.sh / restore.sh，不改现有脚本）
